@@ -12,7 +12,7 @@ Controle de finanças pessoais com contas, cartões de crédito, faturas e dashb
 - [x] Contas (corrente, poupança, carteira, investimento)
 - [x] Categorias e subcategorias de receitas e despesas
 - [x] Lançamentos únicos, fixos e parcelados
-- [ ] Cartões de crédito com fechamento, vencimento e faturas
+- [x] Cartões de crédito com fechamento, vencimento e faturas
 - [ ] Dashboard com resumo mensal e gráficos
 - [ ] Compartilhamento somente leitura entre usuários
 - [ ] Instalação no celular (PWA)

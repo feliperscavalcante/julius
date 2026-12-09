@@ -1,9 +1,12 @@
 import { useState, type FormEvent } from 'react'
 import { Alert, Button, Modal, SegmentedControl, SelectField, TextField, Toggle } from '../../components/ui'
+import { addMonths, formatMonth } from '../../lib/dates'
 import { dbErrorMessage } from '../../lib/dbErrors'
 import { centsToInput, formatCents, parseToCents } from '../../lib/money'
 import type { NewTransaction, RecurrenceType, Transaction } from '../../types/database'
 import { useAccounts } from '../accounts/api'
+import { useCards } from '../cards/api'
+import { invoiceMonthFor } from '../cards/invoice'
 import { categoryLabel, useCategories } from '../categories/api'
 import { useCreateTransactions, useDeleteTransaction, useUpdateTransaction, type SeriesScope } from './api'
 import { buildSeries, FIXED_MONTHS_AHEAD } from './series'
@@ -21,21 +24,40 @@ const SCOPE_OPTIONS: { value: SeriesScope; label: string }[] = [
   { value: 'future', label: 'Este e os próximos' },
 ]
 
+/** Origem do dinheiro: "acc:<id>" para conta ou "card:<id>" para cartão. */
+type Source = string
+
 interface Props {
   transaction: Transaction | null
   defaultDate: string
+  /** Pré-seleciona um cartão (ex.: "Nova compra" na tela do cartão) */
+  defaultCardId?: string
   onClose: () => void
 }
 
-export default function TransactionForm({ transaction, defaultDate, onClose }: Props) {
+export default function TransactionForm({ transaction, defaultDate, defaultCardId, onClose }: Props) {
   const accounts = useAccounts()
+  const cards = useCards()
   const categories = useCategories()
   const create = useCreateTransactions()
   const update = useUpdateTransaction()
   const remove = useDeleteTransaction()
 
   const editing = !!transaction
-  const activeAccounts = (accounts.data ?? []).filter((a) => !a.archived || a.id === transaction?.account_id)
+  const activeAccounts = (accounts.data ?? []).filter(
+    (a) => !a.archived || a.id === transaction?.account_id || a.id === transaction?.transfer_account_id,
+  )
+  const activeCards = (cards.data ?? []).filter((c) => !c.archived || c.id === transaction?.credit_card_id)
+
+  const initialSource: Source = transaction?.credit_card_id
+    ? `card:${transaction.credit_card_id}`
+    : transaction?.account_id
+      ? `acc:${transaction.account_id}`
+      : defaultCardId
+        ? `card:${defaultCardId}`
+        : activeAccounts[0]
+          ? `acc:${activeAccounts[0].id}`
+          : ''
 
   const [kind, setKind] = useState<FormKind>(
     transaction?.kind === 'income' || transaction?.kind === 'transfer' ? transaction.kind : 'expense',
@@ -43,7 +65,7 @@ export default function TransactionForm({ transaction, defaultDate, onClose }: P
   const [amount, setAmount] = useState(transaction ? centsToInput(transaction.amount_cents) : '')
   const [description, setDescription] = useState(transaction?.description ?? '')
   const [date, setDate] = useState(transaction?.date ?? defaultDate)
-  const [accountId, setAccountId] = useState(transaction?.account_id ?? activeAccounts[0]?.id ?? '')
+  const [source, setSource] = useState<Source>(initialSource)
   const [toAccountId, setToAccountId] = useState(transaction?.transfer_account_id ?? '')
   const [categoryId, setCategoryId] = useState(transaction?.category_id ?? '')
   const [paid, setPaid] = useState(transaction?.paid ?? true)
@@ -51,7 +73,17 @@ export default function TransactionForm({ transaction, defaultDate, onClose }: P
   const [installments, setInstallments] = useState('2')
   const [notes, setNotes] = useState(transaction?.notes ?? '')
   const [scope, setScope] = useState<SeriesScope>('one')
+  /** Mês da fatura escolhido manualmente (null = calculado pela data) */
+  const [invoiceOverride, setInvoiceOverride] = useState<string | null>(transaction?.invoice_month ?? null)
   const [error, setError] = useState<string | null>(null)
+
+  const [sourceType, sourceId] = source.split(':') as ['acc' | 'card' | '', string]
+  const card = sourceType === 'card' ? activeCards.find((c) => c.id === sourceId) : undefined
+  const computedInvoice = card ? invoiceMonthFor(date, card) : null
+  const invoiceMonth = card ? (invoiceOverride ?? computedInvoice) : null
+  const invoiceChoices = computedInvoice
+    ? [...new Set([-1, 0, 1, 2].map((n) => addMonths(computedInvoice, n)).concat(invoiceMonth ? [invoiceMonth] : []))].sort()
+    : []
 
   const inSeries = !!transaction?.recurrence_group_id
   const categoryOptions = (categories.data ?? [])
@@ -69,6 +101,17 @@ export default function TransactionForm({ transaction, defaultDate, onClose }: P
   function changeKind(next: FormKind) {
     setKind(next)
     setCategoryId('')
+    if (next === 'transfer' && sourceType === 'card') setSource(activeAccounts[0] ? `acc:${activeAccounts[0].id}` : '')
+  }
+
+  function changeSource(next: Source) {
+    setSource(next)
+    setInvoiceOverride(null)
+  }
+
+  function changeDate(next: string) {
+    setDate(next)
+    setInvoiceOverride(null)
   }
 
   async function handleSubmit(e: FormEvent) {
@@ -76,22 +119,24 @@ export default function TransactionForm({ transaction, defaultDate, onClose }: P
     setError(null)
 
     if (!cents || cents <= 0) return setError('Informe um valor maior que zero. Ex.: 150,00')
-    if (!accountId) return setError('Escolha a conta.')
-    if (kind === 'transfer' && (!toAccountId || toAccountId === accountId))
+    if (!sourceId) return setError(kind === 'transfer' ? 'Escolha a conta de origem.' : 'Escolha a conta ou o cartão.')
+    if (kind === 'transfer' && (!toAccountId || toAccountId === sourceId))
       return setError('Escolha uma conta de destino diferente da origem.')
     if (!editing && recurrence === 'installment' && !(installmentCount >= 2 && installmentCount <= 120))
       return setError('O parcelamento deve ter entre 2 e 120 parcelas.')
 
+    const onCard = sourceType === 'card'
     const fields = {
       kind,
       description: description.trim() || (kind === 'transfer' ? 'Transferência' : ''),
       amount_cents: cents,
       date,
-      paid,
-      account_id: accountId,
+      // Compras no cartão não são "pagas" uma a uma: quem paga é a fatura.
+      paid: onCard ? true : paid,
+      account_id: onCard ? null : sourceId,
       transfer_account_id: kind === 'transfer' ? toAccountId : null,
-      credit_card_id: null,
-      invoice_month: null,
+      credit_card_id: onCard ? sourceId : null,
+      invoice_month: onCard ? invoiceMonth : null,
       category_id: kind === 'transfer' ? null : categoryId || null,
       notes: notes.trim() || null,
     } satisfies Partial<NewTransaction>
@@ -123,6 +168,8 @@ export default function TransactionForm({ transaction, defaultDate, onClose }: P
   }
 
   const busy = create.isPending || update.isPending || remove.isPending
+  // Trocar a conta ou o cartão de uma série já criada desalinharia as faturas e os saldos.
+  const lockSource = editing && inSeries
 
   return (
     <Modal open title={editing ? 'Editar lançamento' : 'Novo lançamento'} onClose={onClose}>
@@ -149,24 +196,52 @@ export default function TransactionForm({ transaction, defaultDate, onClose }: P
           value={description}
           onChange={(e) => setDescription(e.target.value)}
         />
-        <TextField id="tx-date" label="Data" type="date" required value={date} onChange={(e) => setDate(e.target.value)} />
+        <TextField id="tx-date" label="Data" type="date" required value={date} onChange={(e) => changeDate(e.target.value)} />
 
         <SelectField
-          id="tx-account"
-          label={kind === 'transfer' ? 'De (conta de origem)' : 'Conta'}
+          id="tx-source"
+          label={kind === 'transfer' ? 'De (conta de origem)' : kind === 'income' ? 'Recebido em' : 'Pago com'}
           required
-          value={accountId}
-          onChange={(e) => setAccountId(e.target.value)}
+          disabled={lockSource}
+          value={source}
+          onChange={(e) => changeSource(e.target.value)}
         >
           <option value="" disabled>
             Escolha
           </option>
-          {activeAccounts.map((a) => (
-            <option key={a.id} value={a.id}>
-              {a.name}
-            </option>
-          ))}
+          <optgroup label="Contas">
+            {activeAccounts.map((a) => (
+              <option key={a.id} value={`acc:${a.id}`}>
+                {a.name}
+              </option>
+            ))}
+          </optgroup>
+          {kind !== 'transfer' && activeCards.length > 0 && (
+            <optgroup label="Cartões de crédito">
+              {activeCards.map((c) => (
+                <option key={c.id} value={`card:${c.id}`}>
+                  💳 {c.name}
+                </option>
+              ))}
+            </optgroup>
+          )}
         </SelectField>
+
+        {card && invoiceMonth && (
+          <SelectField
+            id="tx-invoice"
+            label={recurrence === 'installment' && !editing ? 'Fatura da 1ª parcela' : 'Fatura'}
+            value={invoiceMonth}
+            onChange={(e) => setInvoiceOverride(e.target.value === computedInvoice ? null : e.target.value)}
+          >
+            {invoiceChoices.map((m) => (
+              <option key={m} value={m}>
+                {formatMonth(m)}
+                {m === computedInvoice ? ' (pela data da compra)' : ''}
+              </option>
+            ))}
+          </SelectField>
+        )}
 
         {kind === 'transfer' ? (
           <SelectField
@@ -180,7 +255,7 @@ export default function TransactionForm({ transaction, defaultDate, onClose }: P
               Escolha
             </option>
             {activeAccounts
-              .filter((a) => a.id !== accountId)
+              .filter((a) => a.id !== sourceId)
               .map((a) => (
                 <option key={a.id} value={a.id}>
                   {a.name}
@@ -198,12 +273,14 @@ export default function TransactionForm({ transaction, defaultDate, onClose }: P
           </SelectField>
         )}
 
-        <Toggle
-          id="tx-paid"
-          label={kind === 'income' ? 'Recebido' : kind === 'transfer' ? 'Realizada' : 'Pago'}
-          checked={paid}
-          onChange={setPaid}
-        />
+        {!card && (
+          <Toggle
+            id="tx-paid"
+            label={kind === 'income' ? 'Recebido' : kind === 'transfer' ? 'Realizada' : 'Pago'}
+            checked={paid}
+            onChange={setPaid}
+          />
+        )}
 
         {!editing && (
           <>
@@ -225,6 +302,7 @@ export default function TransactionForm({ transaction, defaultDate, onClose }: P
                 inputMode="numeric"
                 min={2}
                 max={120}
+                hint={card ? 'Cada parcela entra numa fatura, começando pela escolhida acima.' : undefined}
                 value={installments}
                 onChange={(e) => setInstallments(e.target.value)}
               />
@@ -250,7 +328,7 @@ export default function TransactionForm({ transaction, defaultDate, onClose }: P
             <SegmentedControl label="Aplicar a" value={scope} options={SCOPE_OPTIONS} onChange={setScope} />
             {scope === 'future' && (
               <p className="text-xs text-slate-500">
-                Descrição, categoria, conta e observação passam para os próximos.
+                Descrição, categoria e observação passam para os próximos.
                 {transaction.recurrence === 'fixed' ? ' O valor também.' : ' O valor de cada parcela não muda.'}
               </p>
             )}

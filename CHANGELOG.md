@@ -16,5 +16,9 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 - Categorias e subcategorias, com 14 categorias padrão criadas no cadastro.
 - Lançamentos por mês: receitas, despesas e transferências, fixos mensais e parcelados, pago ou pendente.
 - Edição e exclusão de séries (só este ou este e os próximos).
+- Cartões de crédito com limite disponível, fechamento e vencimento.
+- Faturas por mês com status (aberta, fechada, paga, vencida), compras, estornos e pagamentos parciais ou totais.
+- Compras no cartão à vista ou parceladas, com a fatura calculada pela data e opção de escolher outra.
+- Faturas a pagar na tela inicial.
 - Navegação inferior no celular e superior no computador.
 - CI no GitHub Actions (lint, testes e build) e deploy automático no GitHub Pages.

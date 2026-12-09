@@ -23,7 +23,7 @@ export interface SeriesInput {
  * - fixed: o mesmo valor se repete por FIXED_MONTHS_AHEAD meses.
  *
  * Só a primeira ocorrência herda o "pago" do formulário; as futuras
- * nascem pendentes.
+ * nascem pendentes. No cartão, todas ficam como pagas: quem é paga é a fatura.
  */
 export function buildSeries({ base, recurrence, installments = 1, newId }: SeriesInput): NewTransaction[] {
   if (recurrence === 'none') {
@@ -33,6 +33,7 @@ export function buildSeries({ base, recurrence, installments = 1, newId }: Serie
   }
 
   const groupId = (newId ?? (() => crypto.randomUUID()))()
+  const paidAt = (i: number) => (base.credit_card_id ? true : i === 0 ? base.paid : false)
 
   if (recurrence === 'installment') {
     if (!Number.isInteger(installments) || installments < 2 || installments > 120) {
@@ -44,7 +45,7 @@ export function buildSeries({ base, recurrence, installments = 1, newId }: Serie
       amount_cents: amount,
       date: addMonths(base.date, i),
       invoice_month: base.invoice_month ? addMonths(base.invoice_month, i) : null,
-      paid: i === 0 ? base.paid : false,
+      paid: paidAt(i),
       recurrence: 'installment',
       recurrence_group_id: groupId,
       installment_number: i + 1,
@@ -56,7 +57,7 @@ export function buildSeries({ base, recurrence, installments = 1, newId }: Serie
     ...base,
     date: addMonths(base.date, i),
     invoice_month: base.invoice_month ? addMonths(base.invoice_month, i) : null,
-    paid: i === 0 ? base.paid : false,
+    paid: paidAt(i),
     recurrence: 'fixed' as const,
     recurrence_group_id: groupId,
     installment_number: null,

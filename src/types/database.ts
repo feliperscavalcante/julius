@@ -43,6 +43,31 @@ export interface Category {
   updated_at: string
 }
 
+export interface CreditCard {
+  id: string
+  user_id: string
+  name: string
+  limit_cents: number
+  closing_day: number
+  due_day: number
+  payment_account_id: string | null
+  color: string
+  icon: string | null
+  archived: boolean
+  sort_order: number
+  created_at: string
+  updated_at: string
+}
+
+export interface CardInvoiceTotals {
+  credit_card_id: string
+  user_id: string
+  invoice_month: string
+  purchases_cents: number
+  credits_cents: number
+  payments_cents: number
+}
+
 export interface Transaction {
   id: string
   user_id: string

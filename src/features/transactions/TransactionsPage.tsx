@@ -1,14 +1,16 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Alert, Button, Card, ColorDot, EmptyState, PageHeader } from '../../components/ui'
+import { Alert, Button, Card, EmptyState, PageHeader } from '../../components/ui'
 import { addMonths, firstDayOfMonth, formatDayHeading, formatMonth, todayIso } from '../../lib/dates'
 import { dbErrorMessage } from '../../lib/dbErrors'
 import { formatCents } from '../../lib/money'
 import type { Transaction } from '../../types/database'
 import { useAccounts } from '../accounts/api'
 import { useCategories } from '../categories/api'
+import { useCards } from '../cards/api'
 import { useMonthTransactions, useSetPaid } from './api'
-import TransactionForm from './TransactionForm'
+import TransactionEditor from './TransactionEditor'
+import TransactionRow from './TransactionRow'
 
 export default function TransactionsPage() {
   const [month, setMonth] = useState(() => firstDayOfMonth(todayIso()))
@@ -16,10 +18,23 @@ export default function TransactionsPage() {
 
   const transactions = useMonthTransactions(month)
   const accounts = useAccounts()
+  const cards = useCards()
   const categories = useCategories()
   const setPaid = useSetPaid()
 
   const accountName = useMemo(() => new Map((accounts.data ?? []).map((a) => [a.id, a.name])), [accounts.data])
+  const cardById = useMemo(() => new Map((cards.data ?? []).map((c) => [c.id, c])), [cards.data])
+
+  function whereLabel(t: Transaction): string {
+    const acc = (id: string | null) => accountName.get(id ?? '') ?? '?'
+    if (t.kind === 'transfer') return `${acc(t.account_id)} → ${acc(t.transfer_account_id)}`
+    if (t.kind === 'card_payment') return `${acc(t.account_id)} → 💳 ${cardById.get(t.credit_card_id ?? '')?.name ?? '?'}`
+    if (t.credit_card_id) {
+      const name = cardById.get(t.credit_card_id)?.name ?? '?'
+      return `💳 ${name}${t.invoice_month ? ` · fatura ${formatMonth(t.invoice_month).toLowerCase()}` : ''}`
+    }
+    return acc(t.account_id)
+  }
   const categoryById = useMemo(() => new Map((categories.data ?? []).map((c) => [c.id, c])), [categories.data])
 
   const rows = transactions.data ?? []
@@ -97,56 +112,16 @@ export default function TransactionsPage() {
               </h2>
               <Card>
                 <ul className="divide-y divide-slate-100">
-                  {items.map((t) => {
-                    const category = t.category_id ? categoryById.get(t.category_id) : undefined
-                    const sign = t.kind === 'income' ? '+' : t.kind === 'expense' ? '−' : ''
-                    const amountTone =
-                      t.kind === 'income' ? 'text-emerald-600' : t.kind === 'expense' ? 'text-slate-900' : 'text-slate-500'
-                    const where =
-                      t.kind === 'transfer'
-                        ? `${accountName.get(t.account_id ?? '') ?? '?'} → ${accountName.get(t.transfer_account_id ?? '') ?? '?'}`
-                        : accountName.get(t.account_id ?? '') ?? ''
-                    return (
-                      <li key={t.id} className="flex items-center gap-3 px-4 py-3">
-                        <button className="flex min-w-0 flex-1 items-center gap-3 text-left" onClick={() => setEditing(t)}>
-                          <ColorDot
-                            color={category?.color ?? '#64748b'}
-                            icon={t.kind === 'transfer' ? '⇄' : category?.icon}
-                          />
-                          <div className="min-w-0 flex-1">
-                            <p className="truncate font-medium">
-                              {t.description}
-                              {t.recurrence === 'installment' && (
-                                <span className="ml-1 text-xs font-normal text-slate-500">
-                                  {t.installment_number}/{t.installment_total}
-                                </span>
-                              )}
-                              {t.recurrence === 'fixed' && (
-                                <span className="ml-1 text-xs font-normal text-slate-500">fixo</span>
-                              )}
-                            </p>
-                            <p className="truncate text-xs text-slate-500">
-                              {category ? `${category.name} · ` : ''}
-                              {where}
-                            </p>
-                          </div>
-                          <span className={`shrink-0 font-semibold tabular-nums ${amountTone} ${t.paid ? '' : 'opacity-60'}`}>
-                            {sign} {formatCents(t.amount_cents)}
-                          </span>
-                        </button>
-                        <button
-                          onClick={() => setPaid.mutate({ id: t.id, paid: !t.paid })}
-                          aria-label={t.paid ? 'Marcar como pendente' : 'Marcar como pago'}
-                          title={t.paid ? 'Pago' : 'Pendente'}
-                          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 text-xs ${
-                            t.paid ? 'border-brand-600 bg-brand-600 text-white' : 'border-slate-300 text-transparent'
-                          }`}
-                        >
-                          ✓
-                        </button>
-                      </li>
-                    )
-                  })}
+                  {items.map((t) => (
+                    <TransactionRow
+                      key={t.id}
+                      transaction={t}
+                      category={t.category_id ? categoryById.get(t.category_id) : undefined}
+                      where={whereLabel(t)}
+                      onClick={() => setEditing(t)}
+                      onTogglePaid={t.credit_card_id ? undefined : () => setPaid.mutate({ id: t.id, paid: !t.paid })}
+                    />
+                  ))}
                 </ul>
               </Card>
             </div>
@@ -165,7 +140,7 @@ export default function TransactionsPage() {
       )}
 
       {editing && (
-        <TransactionForm
+        <TransactionEditor
           transaction={editing === 'new' ? null : editing}
           defaultDate={month === firstDayOfMonth(todayIso()) ? todayIso() : month}
           onClose={() => setEditing(null)}

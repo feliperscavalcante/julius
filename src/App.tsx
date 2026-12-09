@@ -3,6 +3,8 @@ import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
 import AppLayout from './components/AppLayout'
 import { FullScreenLoader } from './components/ui'
 import AccountsPage from './features/accounts/AccountsPage'
+import CardDetailPage from './features/cards/CardDetailPage'
+import CardsPage from './features/cards/CardsPage'
 import { useAuth } from './features/auth/AuthContext'
 import { AuthProvider } from './features/auth/AuthProvider'
 import LoginPage from './features/auth/LoginPage'
@@ -29,6 +31,8 @@ function AuthGate() {
       <Route element={<AppLayout />}>
         <Route path="/" element={<HomePage />} />
         <Route path="/lancamentos" element={<TransactionsPage />} />
+        <Route path="/cartoes" element={<CardsPage />} />
+        <Route path="/cartoes/:id" element={<CardDetailPage />} />
         <Route path="/contas" element={<AccountsPage />} />
         <Route path="/categorias" element={<CategoriesPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />

@@ -35,6 +35,7 @@ function useInvalidateFinancials() {
   return () => {
     void qc.invalidateQueries({ queryKey: ['transactions'] })
     void qc.invalidateQueries({ queryKey: ['balances'] })
+    void qc.invalidateQueries({ queryKey: ['invoices'] })
   }
 }
 

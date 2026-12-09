@@ -5,6 +5,7 @@ import { Button } from './ui'
 const NAV_ITEMS = [
   { to: '/', label: 'Início', icon: '🏠', end: true },
   { to: '/lancamentos', label: 'Lançamentos', icon: '↕️', end: false },
+  { to: '/cartoes', label: 'Cartões', icon: '💳', end: false },
   { to: '/contas', label: 'Contas', icon: '🏦', end: false },
   { to: '/categorias', label: 'Categorias', icon: '🏷️', end: false },
 ]
@@ -53,7 +54,7 @@ export default function AppLayout() {
 
       <nav
         aria-label="Principal"
-        className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] sm:hidden"
+        className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] sm:hidden"
       >
         {NAV_ITEMS.map((item) => (
           <NavLink

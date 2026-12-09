@@ -41,6 +41,7 @@ describe('buildSeries', () => {
       newId,
     })
     expect(rows.map((r) => r.invoice_month)).toEqual(['2027-12-01', '2028-01-01'])
+    expect(rows.every((r) => r.paid)).toBe(true)
   })
 
   it('fixo repete o mesmo valor', () => {
