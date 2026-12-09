@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 import { setMoneyHidden } from '../../lib/money'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../auth/AuthContext'
+import type { DashboardLayout } from '../dashboard/layout'
 import { SettingsContext, type Settings } from './SettingsContext'
 import { applyTheme, cacheAppearance, DEFAULT_ACCENT, readCachedAppearance, type ThemePreference } from './theme'
 
@@ -41,7 +42,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('user_settings')
-        .select('hide_values, theme, accent_color')
+        .select('hide_values, theme, accent_color, preferences')
         .eq('user_id', user!.id)
         .maybeSingle()
       if (error) throw error
@@ -99,6 +100,23 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     [user, qc],
   )
 
+  const preferences = (remote.data?.preferences ?? {}) as Record<string, unknown>
+  const dashboard = (preferences.dashboard ?? null) as Partial<DashboardLayout> | null
+
+  const setDashboard = useCallback(
+    async (layout: DashboardLayout) => {
+      if (!user) return
+      const next = { ...preferences, dashboard: layout }
+      qc.setQueryData(['settings', user.id], { ...remote.data, preferences: next })
+      const { error } = await supabase.from('user_settings').update({ preferences: next }).eq('user_id', user.id)
+      if (error) {
+        void qc.invalidateQueries({ queryKey: ['settings'] })
+        throw error
+      }
+    },
+    [user, qc, preferences, remote.data],
+  )
+
   const value = useMemo<Settings>(
     () => ({
       hideValues,
@@ -107,8 +125,10 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       accent: appearance.accent,
       setTheme: (theme) => saveAppearance({ ...appearance, theme }),
       setAccent: (accent) => saveAppearance({ ...appearance, accent }),
+      dashboard,
+      setDashboard,
     }),
-    [hideValues, setHideValues, appearance, saveAppearance],
+    [hideValues, setHideValues, appearance, saveAppearance, dashboard, setDashboard],
   )
 
   return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>
