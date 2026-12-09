@@ -1,10 +1,12 @@
-import { LogOut, Users } from 'lucide-react'
+import { EyeOff, LogOut, Users } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useAuth } from '../features/auth/AuthContext'
+import { useSettings } from '../features/settings/SettingsContext'
 
 /** Menu do usuário no cabeçalho: nome, e-mail, atalhos e sair. */
 export default function ProfileMenu() {
   const { profile, user, signOut } = useAuth()
+  const { hideValues, setHideValues } = useSettings()
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
 
@@ -54,6 +56,23 @@ export default function ProfileMenu() {
             <p className="truncate text-xs text-slate-500">{user?.email}</p>
           </div>
           <div className="py-1">
+            <button
+              role="menuitemcheckbox"
+              aria-checked={hideValues}
+              onClick={() => void setHideValues(!hideValues)}
+              className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-slate-700 hover:bg-slate-50"
+            >
+              <EyeOff aria-hidden="true" size={18} />
+              Ocultar valores
+              <span
+                className={`ml-auto h-5 w-9 rounded-full p-0.5 transition ${hideValues ? 'bg-brand-600' : 'bg-slate-300'}`}
+                aria-hidden="true"
+              >
+                <span
+                  className={`block h-4 w-4 rounded-full bg-white transition ${hideValues ? 'translate-x-4' : ''}`}
+                />
+              </span>
+            </button>
             <button
               role="menuitem"
               disabled

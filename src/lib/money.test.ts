@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { centsToInput, digitsToCents, formatCents, parseToCents, splitInstallments } from './money'
+import { centsToInput, digitsToCents, formatCents, parseToCents, setMoneyHidden, splitInstallments } from './money'
 
 describe('formatCents', () => {
   it('formata em reais', () => {
@@ -70,5 +70,15 @@ describe('digitsToCents', () => {
   it('sem dígitos vira null', () => {
     expect(digitsToCents('')).toBeNull()
     expect(digitsToCents('abc')).toBeNull()
+  })
+})
+
+describe('ocultar valores', () => {
+  it('troca o valor por bolinhas e volta ao normal', () => {
+    setMoneyHidden(true)
+    expect(formatCents(123456)).toBe('R$ •••••')
+    expect(centsToInput(123456)).toBe('1.234,56') // campos de edição continuam com o valor
+    setMoneyHidden(false)
+    expect(formatCents(123456).replace(/\s/g, ' ')).toBe('R$ 1.234,56')
   })
 })

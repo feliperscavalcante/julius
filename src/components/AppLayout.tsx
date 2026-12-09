@@ -1,6 +1,7 @@
-import { ArrowLeftRight, CreditCard, House, Landmark, Tags, type LucideIcon } from 'lucide-react'
+import { ArrowLeftRight, CreditCard, Eye, EyeOff, House, Landmark, Tags, type LucideIcon } from 'lucide-react'
 import { NavLink, Outlet } from 'react-router-dom'
 import { usePrefetchCoreData } from '../lib/usePrefetchCoreData'
+import { useSettings } from '../features/settings/SettingsContext'
 import ProfileMenu from './ProfileMenu'
 
 const NAV_ITEMS: { to: string; label: string; Icon: LucideIcon; end: boolean }[] = [
@@ -13,6 +14,7 @@ const NAV_ITEMS: { to: string; label: string; Icon: LucideIcon; end: boolean }[]
 
 export default function AppLayout() {
   usePrefetchCoreData()
+  const { hideValues, setHideValues } = useSettings()
 
   return (
     <div className="min-h-screen pb-20 sm:pb-0">
@@ -40,12 +42,25 @@ export default function AppLayout() {
             ))}
           </nav>
 
-          <ProfileMenu />
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => void setHideValues(!hideValues)}
+              aria-pressed={hideValues}
+              aria-label={hideValues ? 'Mostrar valores' : 'Ocultar valores'}
+              title={hideValues ? 'Mostrar valores' : 'Ocultar valores'}
+              className="flex h-9 w-9 items-center justify-center rounded-full text-slate-600 hover:bg-slate-100"
+            >
+              {hideValues ? <EyeOff aria-hidden="true" size={20} /> : <Eye aria-hidden="true" size={20} />}
+            </button>
+            <ProfileMenu />
+          </div>
         </div>
       </header>
 
       <main className="mx-auto max-w-5xl p-4">
-        <Outlet />
+        {/* A chave refaz a tela ao ocultar ou mostrar os valores */}
+        <Outlet key={hideValues ? 'ocultos' : 'visiveis'} />
       </main>
 
       <nav

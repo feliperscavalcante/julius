@@ -6,8 +6,15 @@
 
 const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
 
-/** 12345 -> "R$ 123,45" */
+/** Quando true, os valores exibidos viram "R$ •••••" (preferência "Ocultar valores"). */
+let moneyHidden = false
+export function setMoneyHidden(hidden: boolean) {
+  moneyHidden = hidden
+}
+
+/** 12345 -> "R$ 123,45" (ou "R$ •••••" com os valores ocultos) */
 export function formatCents(cents: number): string {
+  if (moneyHidden) return 'R$ •••••'
   return brl.format(cents / 100)
 }
 
