@@ -113,3 +113,27 @@ set role anon;
 select pg_temp.expect_fail('select * from account_balances', 'anon lê saldos');
 reset role;
 select 'TESTES DA MIGRAÇÃO 3 PASSARAM' as resultado;
+
+-- ---------------------------------------------------------------------
+-- Faturas de cartão (migração 4)
+-- ---------------------------------------------------------------------
+select pg_temp.as_user('44444444-4444-4444-4444-444444444444');
+set role authenticated;
+insert into credit_cards (id, name, closing_day, due_day, payment_account_id, limit_cents) values ('dddddddd-0000-0000-0000-000000000044','Cartão',3,10,'aaaaaaaa-0000-0000-0000-000000000044',500000);
+insert into transactions (kind, description, amount_cents, date, credit_card_id, invoice_month) values
+  ('expense','Compra 1',30000,'2026-12-10','dddddddd-0000-0000-0000-000000000044','2027-01-01'),
+  ('expense','Compra 2',20000,'2026-12-11','dddddddd-0000-0000-0000-000000000044','2027-01-01'),
+  ('income','Estorno',5000,'2026-12-12','dddddddd-0000-0000-0000-000000000044','2027-01-01');
+insert into transactions (kind, description, amount_cents, date, account_id, credit_card_id, invoice_month) values
+  ('card_payment','Pagamento',45000,'2027-01-08','aaaaaaaa-0000-0000-0000-000000000044','dddddddd-0000-0000-0000-000000000044','2027-01-01');
+select pg_temp.expect_rows($$select 1 from credit_card_invoices where invoice_month='2027-01-01' and purchases_cents=50000 and credits_cents=5000 and payments_cents=45000$$, 1, 'Fatura soma compras, estornos e pagamentos');
+select pg_temp.expect_rows($$select 1 from account_balances where account_id='aaaaaaaa-0000-0000-0000-000000000044' and balance_cents = 355000$$, 1, 'Pagamento da fatura sai da conta (4000 - 450)');
+reset role;
+select pg_temp.as_user('33333333-3333-3333-3333-333333333333');
+set role authenticated;
+select pg_temp.expect_rows('select * from credit_card_invoices', 0, 'Intruso não vê faturas alheias');
+reset role;
+set role anon;
+select pg_temp.expect_fail('select * from credit_card_invoices', 'anon lê faturas');
+reset role;
+select 'TESTES DA MIGRAÇÃO 4 PASSARAM' as resultado;

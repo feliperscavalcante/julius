@@ -33,6 +33,7 @@ npx supabase db push
 | `user_settings` | Tema, cor e preferências. Criado automaticamente no cadastro. |
 | `snapshots` | Pontos de restauração: cópia dos dados em JSON. |
 | `shares` | Quem pode visualizar os dados de quem. |
+| `credit_card_invoices` (view) | Totais de cada fatura: compras, estornos e pagamentos. Respeita o RLS de quem consulta. |
 | `account_balances` (view) | Saldo atual de cada conta, somando só lançamentos pagos. Respeita o RLS de quem consulta. |
 
 ### Tipos de lançamento (`transactions.kind`)
@@ -50,6 +51,14 @@ npx supabase db push
 - `invoice_month` é sempre o **dia 1** do mês da fatura (ex.: `2027-03-01`).
 - Parcelados (`recurrence = 'installment'`) têm grupo, número e total de parcelas coerentes (até 120x).
 - Um lançamento não pode apontar para conta, cartão ou categoria de outro usuário (chaves estrangeiras compostas por `id` e `user_id`).
+
+## Regras da fatura do cartão
+
+- A fatura é identificada pelo **mês de vencimento** (`invoice_month`, sempre dia 1).
+- Compra feita **antes** do dia de fechamento entra na fatura que fecha naquele mês. No dia do fechamento ou depois, vai para a seguinte.
+- Se o dia de vencimento é maior que o de fechamento (fecha 3, vence 10), a fatura vence no mesmo mês em que fecha. Senão (fecha 25, vence 5), vence no mês seguinte.
+- Compras no cartão não afetam o saldo das contas. Quem tira dinheiro da conta é o pagamento da fatura (`card_payment`).
+- A lógica fica em `src/features/cards/invoice.ts`, com testes.
 
 ## Segurança (RLS)
 
