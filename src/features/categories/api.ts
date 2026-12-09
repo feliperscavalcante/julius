@@ -13,12 +13,7 @@ export function useCategories() {
     enabled: !!user,
     queryFn: async () =>
       throwIfError(
-        await supabase
-          .from('categories')
-          .select('*')
-          .eq('user_id', user!.id)
-          .order('sort_order')
-          .order('name'),
+        await supabase.from('categories').select('*').eq('user_id', user!.id).order('sort_order').order('name'),
       ) as Category[],
   })
 }

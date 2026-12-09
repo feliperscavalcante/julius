@@ -59,7 +59,10 @@ export default function IncomeExpenseChart({ data }: { data: MonthTotals[] }) {
 
       <div className="flex gap-2" aria-hidden="true">
         {/* Eixo Y */}
-        <div className="flex flex-col justify-between text-right text-[10px] text-slate-400" style={{ height: PLOT_HEIGHT }}>
+        <div
+          className="flex flex-col justify-between text-right text-[10px] text-slate-400"
+          style={{ height: PLOT_HEIGHT }}
+        >
           {ticks.map((t) => (
             <span key={t} className="leading-none">
               {compact.format(t / 100)}
@@ -75,7 +78,10 @@ export default function IncomeExpenseChart({ data }: { data: MonthTotals[] }) {
             ))}
           </div>
 
-          <div className="relative grid gap-1" style={{ gridTemplateColumns: `repeat(${data.length}, minmax(0, 1fr))` }}>
+          <div
+            className="relative grid gap-1"
+            style={{ gridTemplateColumns: `repeat(${data.length}, minmax(0, 1fr))` }}
+          >
             {data.map((d, i) => (
               <button
                 key={d.month}
@@ -92,11 +98,19 @@ export default function IncomeExpenseChart({ data }: { data: MonthTotals[] }) {
                 <div className="flex w-full items-end justify-center gap-[2px]" style={{ height: PLOT_HEIGHT }}>
                   <div
                     className="w-[38%] max-w-5 rounded-t"
-                    style={{ height: `${(d.income_cents / max) * 100}%`, background: INCOME, minHeight: d.income_cents ? 2 : 0 }}
+                    style={{
+                      height: `${(d.income_cents / max) * 100}%`,
+                      background: INCOME,
+                      minHeight: d.income_cents ? 2 : 0,
+                    }}
                   />
                   <div
                     className="w-[38%] max-w-5 rounded-t"
-                    style={{ height: `${(d.expense_cents / max) * 100}%`, background: EXPENSE, minHeight: d.expense_cents ? 2 : 0 }}
+                    style={{
+                      height: `${(d.expense_cents / max) * 100}%`,
+                      background: EXPENSE,
+                      minHeight: d.expense_cents ? 2 : 0,
+                    }}
                   />
                 </div>
                 <span className="mt-1 text-[11px] capitalize text-slate-500">{monthAbbr(d.month)}</span>
@@ -127,7 +141,9 @@ export default function IncomeExpenseChart({ data }: { data: MonthTotals[] }) {
               <td className="py-1.5">{formatMonth(d.month)}</td>
               <td className="py-1.5 text-right">{formatCents(d.income_cents)}</td>
               <td className="py-1.5 text-right">{formatCents(d.expense_cents)}</td>
-              <td className={`py-1.5 text-right font-semibold ${d.income_cents - d.expense_cents < 0 ? 'text-red-600' : ''}`}>
+              <td
+                className={`py-1.5 text-right font-semibold ${d.income_cents - d.expense_cents < 0 ? 'text-red-600' : ''}`}
+              >
                 {formatCents(d.income_cents - d.expense_cents)}
               </td>
             </tr>

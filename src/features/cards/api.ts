@@ -4,7 +4,10 @@ import { supabase } from '../../lib/supabase'
 import type { CardInvoiceTotals, CreditCard, Transaction } from '../../types/database'
 import { useAuth } from '../auth/AuthContext'
 
-export type CardInput = Pick<CreditCard, 'name' | 'limit_cents' | 'closing_day' | 'due_day' | 'payment_account_id' | 'color'> & {
+export type CardInput = Pick<
+  CreditCard,
+  'name' | 'limit_cents' | 'closing_day' | 'due_day' | 'payment_account_id' | 'color'
+> & {
   id?: string
 }
 

@@ -62,8 +62,7 @@ function useInvalidateFinancials() {
 export function useCreateTransactions() {
   const invalidate = useInvalidateFinancials()
   return useMutation({
-    mutationFn: async (rows: NewTransaction[]) =>
-      throwIfError(await supabase.from('transactions').insert(rows)),
+    mutationFn: async (rows: NewTransaction[]) => throwIfError(await supabase.from('transactions').insert(rows)),
     onSuccess: invalidate,
   })
 }

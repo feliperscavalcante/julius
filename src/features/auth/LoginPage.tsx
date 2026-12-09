@@ -55,8 +55,7 @@ export default function LoginPage() {
           options: { data: { display_name: name.trim() }, emailRedirectTo: appUrl },
         })
         if (error) setError(translateAuthError(error.message))
-        else if (!data.session)
-          setSuccess('Conta criada! Abra o e-mail que enviamos e clique no link de confirmação.')
+        else if (!data.session) setSuccess('Conta criada! Abra o e-mail que enviamos e clique no link de confirmação.')
       } else {
         const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: appUrl })
         if (error) setError(translateAuthError(error.message))

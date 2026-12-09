@@ -28,7 +28,19 @@ function tx(partial: Partial<Transaction>): Transaction {
 }
 
 function cat(id: string, name: string, parent_id: string | null = null): Category {
-  return { id, user_id: 'u', parent_id, name, kind: 'expense', color: '#000000', icon: null, archived: false, sort_order: 0, created_at: '', updated_at: '' }
+  return {
+    id,
+    user_id: 'u',
+    parent_id,
+    name,
+    kind: 'expense',
+    color: '#000000',
+    icon: null,
+    archived: false,
+    sort_order: 0,
+    created_at: '',
+    updated_at: '',
+  }
 }
 
 describe('monthlyTotals', () => {

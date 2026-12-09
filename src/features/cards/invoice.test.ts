@@ -74,7 +74,9 @@ describe('invoiceStatus', () => {
   })
 
   it('pagamento parcial continua devendo', () => {
-    expect(invoiceStatus('2027-01-01', nubank, { total_cents: 100000, paid_cents: 40000 }, '2027-01-11')).toBe('overdue')
+    expect(invoiceStatus('2027-01-01', nubank, { total_cents: 100000, paid_cents: 40000 }, '2027-01-11')).toBe(
+      'overdue',
+    )
   })
 })
 

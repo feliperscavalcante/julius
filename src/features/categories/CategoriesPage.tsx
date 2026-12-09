@@ -48,7 +48,10 @@ export default function CategoriesPage() {
       ) : categories.error ? (
         <Alert tone="error">{dbErrorMessage(categories.error)}</Alert>
       ) : parents.length === 0 ? (
-        <EmptyState title="Nenhuma categoria" action={<Button onClick={() => setEditing('new')}>Criar categoria</Button>} />
+        <EmptyState
+          title="Nenhuma categoria"
+          action={<Button onClick={() => setEditing('new')}>Criar categoria</Button>}
+        />
       ) : (
         <Card>
           <ul className="divide-y divide-slate-100">
@@ -180,7 +183,7 @@ function CategoryForm({
       open
       title={`${category ? 'Editar' : 'Nova'} categoria de ${kind === 'expense' ? 'despesa' : 'receita'}`}
       onClose={onClose}
-    
+
       footer={
         <Button type="submit" form="category-form" className="w-full" disabled={save.isPending}>
           {save.isPending ? 'Salvando...' : 'Salvar'}
@@ -188,7 +191,14 @@ function CategoryForm({
       }
     >
       <form id="category-form" onSubmit={handleSubmit} className="flex flex-col gap-4">
-        <TextField id="cat-name" label="Nome" required maxLength={60} value={name} onChange={(e) => setName(e.target.value)} />
+        <TextField
+          id="cat-name"
+          label="Nome"
+          required
+          maxLength={60}
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+        />
         <TextField
           id="cat-icon"
           label="Ícone (emoji, opcional)"
@@ -198,7 +208,12 @@ function CategoryForm({
           onChange={(e) => setIcon(e.target.value)}
         />
         {!hasChildren && (
-          <SelectField id="cat-parent" label="Subcategoria de" value={parentId} onChange={(e) => setParentId(e.target.value)}>
+          <SelectField
+            id="cat-parent"
+            label="Subcategoria de"
+            value={parentId}
+            onChange={(e) => setParentId(e.target.value)}
+          >
             <option value="">Nenhuma (categoria principal)</option>
             {parentOptions.map((p) => (
               <option key={p.id} value={p.id}>

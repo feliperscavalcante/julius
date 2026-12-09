@@ -18,13 +18,7 @@ import { useFeedback } from '../../components/feedback/FeedbackContext'
 import MoneyInput from '../../components/MoneyInput'
 import { formatCents } from '../../lib/money'
 import { ACCOUNT_TYPE_LABELS, type Account, type AccountType } from '../../types/database'
-import {
-  useAccountBalances,
-  useAccounts,
-  useDeleteAccount,
-  useSaveAccount,
-  useSetAccountArchived,
-} from './api'
+import { useAccountBalances, useAccounts, useDeleteAccount, useSaveAccount, useSetAccountArchived } from './api'
 
 export default function AccountsPage() {
   const accounts = useAccounts()
@@ -88,9 +82,7 @@ export default function AccountsPage() {
         </div>
       )}
 
-      {editing && (
-        <AccountForm account={editing === 'new' ? null : editing} onClose={() => setEditing(null)} />
-      )}
+      {editing && <AccountForm account={editing === 'new' ? null : editing} onClose={() => setEditing(null)} />}
     </section>
   )
 }
@@ -107,7 +99,9 @@ function AccountRow({ account, balance, onClick }: { account: Account; balance: 
             {!account.include_in_total && ' · fora do total'}
           </p>
         </div>
-        <span className={`font-semibold tabular-nums ${balance < 0 ? 'text-red-600' : ''}`}>{formatCents(balance)}</span>
+        <span className={`font-semibold tabular-nums ${balance < 0 ? 'text-red-600' : ''}`}>
+          {formatCents(balance)}
+        </span>
       </button>
     </li>
   )
@@ -176,7 +170,10 @@ function AccountForm({ account, onClose }: { account: Account | null; onClose: (
   }
 
   return (
-    <Modal open title={account ? 'Editar conta' : 'Nova conta'} onClose={onClose}
+    <Modal
+      open
+      title={account ? 'Editar conta' : 'Nova conta'}
+      onClose={onClose}
       footer={
         <Button type="submit" form="account-form" className="w-full" disabled={save.isPending}>
           {save.isPending ? 'Salvando...' : 'Salvar'}
@@ -184,7 +181,14 @@ function AccountForm({ account, onClose }: { account: Account | null; onClose: (
       }
     >
       <form id="account-form" onSubmit={handleSubmit} className="flex flex-col gap-4">
-        <TextField id="acc-name" label="Nome" required maxLength={60} value={name} onChange={(e) => setName(e.target.value)} />
+        <TextField
+          id="acc-name"
+          label="Nome"
+          required
+          maxLength={60}
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+        />
         <SelectField id="acc-type" label="Tipo" value={type} onChange={(e) => setType(e.target.value as AccountType)}>
           {Object.entries(ACCOUNT_TYPE_LABELS).map(([value, label]) => (
             <option key={value} value={value}>

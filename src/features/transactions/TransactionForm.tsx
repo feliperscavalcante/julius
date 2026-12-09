@@ -10,7 +10,13 @@ import { useCards } from '../cards/api'
 import { invoiceMonthFor } from '../cards/invoice'
 import { categoryLabel, useCategories } from '../categories/api'
 import { useFeedback } from '../../components/feedback/FeedbackContext'
-import { useCreateTransactions, useDeleteTransaction, useRestoreTransactions, useUpdateTransaction, type SeriesScope } from './api'
+import {
+  useCreateTransactions,
+  useDeleteTransaction,
+  useRestoreTransactions,
+  useUpdateTransaction,
+  type SeriesScope,
+} from './api'
 import { buildSeries, FIXED_MONTHS_AHEAD } from './series'
 
 type FormKind = 'expense' | 'income' | 'transfer'
@@ -86,7 +92,9 @@ export default function TransactionForm({ transaction, defaultDate, defaultCardI
   const computedInvoice = card ? invoiceMonthFor(date, card) : null
   const invoiceMonth = card ? (invoiceOverride ?? computedInvoice) : null
   const invoiceChoices = computedInvoice
-    ? [...new Set([-1, 0, 1, 2].map((n) => addMonths(computedInvoice, n)).concat(invoiceMonth ? [invoiceMonth] : []))].sort()
+    ? [
+        ...new Set([-1, 0, 1, 2].map((n) => addMonths(computedInvoice, n)).concat(invoiceMonth ? [invoiceMonth] : [])),
+      ].sort()
     : []
 
   const inSeries = !!transaction?.recurrence_group_id
@@ -204,7 +212,10 @@ export default function TransactionForm({ transaction, defaultDate, defaultCardI
   const lockSource = editing && inSeries
 
   return (
-    <Modal open title={editing ? 'Editar lançamento' : 'Novo lançamento'} onClose={onClose}
+    <Modal
+      open
+      title={editing ? 'Editar lançamento' : 'Novo lançamento'}
+      onClose={onClose}
       footer={
         <Button type="submit" form="transaction-form" className="w-full" disabled={busy}>
           {busy ? 'Salvando...' : 'Salvar'}
@@ -232,7 +243,14 @@ export default function TransactionForm({ transaction, defaultDate, defaultCardI
           value={description}
           onChange={(e) => setDescription(e.target.value)}
         />
-        <TextField id="tx-date" label="Data" type="date" required value={date} onChange={(e) => changeDate(e.target.value)} />
+        <TextField
+          id="tx-date"
+          label="Data"
+          type="date"
+          required
+          value={date}
+          onChange={(e) => changeDate(e.target.value)}
+        />
 
         <SelectField
           id="tx-source"
@@ -299,7 +317,12 @@ export default function TransactionForm({ transaction, defaultDate, defaultCardI
               ))}
           </SelectField>
         ) : (
-          <SelectField id="tx-category" label="Categoria" value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
+          <SelectField
+            id="tx-category"
+            label="Categoria"
+            value={categoryId}
+            onChange={(e) => setCategoryId(e.target.value)}
+          >
             <option value="">Sem categoria</option>
             {categoryOptions.map((c) => (
               <option key={c.id} value={c.id}>

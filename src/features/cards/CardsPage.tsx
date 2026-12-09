@@ -20,7 +20,16 @@ import MoneyInput from '../../components/MoneyInput'
 import { formatCents } from '../../lib/money'
 import type { CreditCard } from '../../types/database'
 import { useAccounts } from '../accounts/api'
-import { invoiceKey, summarizeInvoice, useCardInvoices, useCards, useDeleteCard, useSaveCard, useSetCardArchived, usedLimit } from './api'
+import {
+  invoiceKey,
+  summarizeInvoice,
+  useCardInvoices,
+  useCards,
+  useDeleteCard,
+  useSaveCard,
+  useSetCardArchived,
+  usedLimit,
+} from './api'
 import { invoiceDueDate, invoiceStatus, relevantInvoiceMonth } from './invoice'
 import { StatusBadge } from './StatusBadge'
 
@@ -83,7 +92,9 @@ export default function CardsPage() {
                         {status === 'closed' || status === 'overdue' ? 'Falta pagar' : 'Fatura atual'}
                       </p>
                       <p className="text-xl font-bold tabular-nums">
-                        {formatCents(status === 'closed' || status === 'overdue' ? summary.remaining_cents : summary.total_cents)}
+                        {formatCents(
+                          status === 'closed' || status === 'overdue' ? summary.remaining_cents : summary.total_cents,
+                        )}
                       </p>
                     </div>
                     <p className="text-xs text-slate-500">vence {formatShortDate(invoiceDueDate(month, card))}</p>
@@ -119,7 +130,15 @@ export default function CardsPage() {
   )
 }
 
-export function CardForm({ card, onClose, onDeleted }: { card: CreditCard | null; onClose: () => void; onDeleted?: () => void }) {
+export function CardForm({
+  card,
+  onClose,
+  onDeleted,
+}: {
+  card: CreditCard | null
+  onClose: () => void
+  onDeleted?: () => void
+}) {
   const accounts = useAccounts()
   const save = useSaveCard()
   const setArchived = useSetCardArchived()
@@ -140,7 +159,8 @@ export function CardForm({ card, onClose, onDeleted }: { card: CreditCard | null
     const limitCents = limit ?? 0
     const closing = Number(closingDay)
     const due = Number(dueDay)
-    if (!Number.isInteger(closing) || closing < 1 || closing > 31) return setError('Dia de fechamento deve ser de 1 a 31.')
+    if (!Number.isInteger(closing) || closing < 1 || closing > 31)
+      return setError('Dia de fechamento deve ser de 1 a 31.')
     if (!Number.isInteger(due) || due < 1 || due > 31) return setError('Dia de vencimento deve ser de 1 a 31.')
     try {
       await save.mutateAsync({
@@ -190,7 +210,10 @@ export function CardForm({ card, onClose, onDeleted }: { card: CreditCard | null
   }
 
   return (
-    <Modal open title={card ? 'Editar cartão' : 'Novo cartão'} onClose={onClose}
+    <Modal
+      open
+      title={card ? 'Editar cartão' : 'Novo cartão'}
+      onClose={onClose}
       footer={
         <Button type="submit" form="card-form" className="w-full" disabled={save.isPending}>
           {save.isPending ? 'Salvando...' : 'Salvar'}
@@ -198,7 +221,15 @@ export function CardForm({ card, onClose, onDeleted }: { card: CreditCard | null
       }
     >
       <form id="card-form" onSubmit={handleSubmit} className="flex flex-col gap-4">
-        <TextField id="card-name" label="Nome" required maxLength={60} placeholder="Ex.: Nubank" value={name} onChange={(e) => setName(e.target.value)} />
+        <TextField
+          id="card-name"
+          label="Nome"
+          required
+          maxLength={60}
+          placeholder="Ex.: Nubank"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+        />
         <MoneyInput id="card-limit" label="Limite" value={limit} onChange={setLimit} />
         <div className="grid grid-cols-2 gap-3">
           <TextField

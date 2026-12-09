@@ -2,7 +2,15 @@ import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { Alert, Card, EmptyState, ListSkeleton } from '../../components/ui'
 import { dbErrorMessage } from '../../lib/dbErrors'
-import { addDays, addMonths, firstDayOfMonth, formatMonth, formatShortDate, lastDayOfMonth, todayIso } from '../../lib/dates'
+import {
+  addDays,
+  addMonths,
+  firstDayOfMonth,
+  formatMonth,
+  formatShortDate,
+  lastDayOfMonth,
+  todayIso,
+} from '../../lib/dates'
 import { formatCents } from '../../lib/money'
 import { useAccountBalances, useAccounts } from '../accounts/api'
 import { useAuth } from '../auth/AuthContext'
@@ -127,7 +135,9 @@ export default function DashboardPage() {
               </div>
               <div>
                 <p className="text-sm text-slate-600">Previsto p/ fim do mês</p>
-                <p className={`text-2xl font-bold tabular-nums sm:text-3xl ${projected < 0 ? 'text-red-600' : 'text-slate-700'}`}>
+                <p
+                  className={`text-2xl font-bold tabular-nums sm:text-3xl ${projected < 0 ? 'text-red-600' : 'text-slate-700'}`}
+                >
                   {formatCents(projected)}
                 </p>
               </div>
@@ -162,7 +172,9 @@ export default function DashboardPage() {
                 {upcoming.map((u) => (
                   <li key={u.key}>
                     <Link to={u.href} className="flex items-center gap-3 py-2">
-                      <span className={`w-12 shrink-0 text-xs font-semibold ${u.date < today ? 'text-red-600' : 'text-slate-500'}`}>
+                      <span
+                        className={`w-12 shrink-0 text-xs font-semibold ${u.date < today ? 'text-red-600' : 'text-slate-500'}`}
+                      >
                         {u.date < today ? 'atrasado' : formatShortDate(u.date).slice(0, 5)}
                       </span>
                       <span className="min-w-0 flex-1 truncate">{u.label}</span>

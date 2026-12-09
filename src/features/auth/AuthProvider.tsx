@@ -16,11 +16,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setProfile(null)
       return
     }
-    const { data } = await supabase
-      .from('profiles')
-      .select('id, display_name')
-      .eq('id', id)
-      .maybeSingle()
+    const { data } = await supabase.from('profiles').select('id, display_name').eq('id', id).maybeSingle()
     setProfile(data)
   }, [])
 

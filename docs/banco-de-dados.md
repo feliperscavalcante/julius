@@ -24,28 +24,28 @@ npx supabase db push
 
 ## Modelo de dados
 
-| Tabela | O que guarda |
-|---|---|
-| `profiles` | Nome de exibição de cada usuário. Criado automaticamente no cadastro. |
-| `accounts` | Contas: corrente, poupança, carteira, investimento. |
-| `categories` | Categorias de receita e despesa, com subcategorias (`parent_id`). 14 categorias padrão são criadas no cadastro. |
-| `credit_cards` | Cartões com limite, dia de fechamento e dia de vencimento. |
-| `transactions` | Todos os lançamentos (ver tipos abaixo). |
-| `goals` | Objetivos financeiros. |
-| `user_settings` | Tema, cor e preferências. Criado automaticamente no cadastro. |
-| `snapshots` | Pontos de restauração: cópia dos dados em JSON. |
-| `shares` | Quem pode visualizar os dados de quem. |
-| `credit_card_invoices` (view) | Totais de cada fatura: compras, estornos e pagamentos. Respeita o RLS de quem consulta. |
-| `account_balances` (view) | Saldo atual de cada conta, somando só lançamentos pagos. Respeita o RLS de quem consulta. |
+| Tabela                        | O que guarda                                                                                                    |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `profiles`                    | Nome de exibição de cada usuário. Criado automaticamente no cadastro.                                           |
+| `accounts`                    | Contas: corrente, poupança, carteira, investimento.                                                             |
+| `categories`                  | Categorias de receita e despesa, com subcategorias (`parent_id`). 14 categorias padrão são criadas no cadastro. |
+| `credit_cards`                | Cartões com limite, dia de fechamento e dia de vencimento.                                                      |
+| `transactions`                | Todos os lançamentos (ver tipos abaixo).                                                                        |
+| `goals`                       | Objetivos financeiros.                                                                                          |
+| `user_settings`               | Tema, cor e preferências. Criado automaticamente no cadastro.                                                   |
+| `snapshots`                   | Pontos de restauração: cópia dos dados em JSON.                                                                 |
+| `shares`                      | Quem pode visualizar os dados de quem.                                                                          |
+| `credit_card_invoices` (view) | Totais de cada fatura: compras, estornos e pagamentos. Respeita o RLS de quem consulta.                         |
+| `account_balances` (view)     | Saldo atual de cada conta, somando só lançamentos pagos. Respeita o RLS de quem consulta.                       |
 
 ### Tipos de lançamento (`transactions.kind`)
 
-| Tipo | Campos obrigatórios |
-|---|---|
-| `income` / `expense` em conta | `account_id` |
-| `income` / `expense` no cartão | `credit_card_id` e `invoice_month` |
-| `transfer` | `account_id` (origem) e `transfer_account_id` (destino) |
-| `card_payment` | `account_id` (de onde sai), `credit_card_id` e `invoice_month` |
+| Tipo                           | Campos obrigatórios                                            |
+| ------------------------------ | -------------------------------------------------------------- |
+| `income` / `expense` em conta  | `account_id`                                                   |
+| `income` / `expense` no cartão | `credit_card_id` e `invoice_month`                             |
+| `transfer`                     | `account_id` (origem) e `transfer_account_id` (destino)        |
+| `card_payment`                 | `account_id` (de onde sai), `credit_card_id` e `invoice_month` |
 
 ### Regras de formato garantidas pelo banco
 
@@ -64,12 +64,12 @@ npx supabase db push
 
 ## Segurança (RLS)
 
-| Quem | Dados financeiros | Preferências e backups | Perfis |
-|---|---|---|---|
-| Dono | Lê, cria, altera, apaga | Lê e altera | Lê e altera o próprio |
-| Quem recebeu compartilhamento | **Só lê** | Não vê | Lê o nome do dono |
-| Outro usuário logado | Não vê | Não vê | Não vê |
-| Visitante sem login | Sem acesso | Sem acesso | Sem acesso |
+| Quem                          | Dados financeiros       | Preferências e backups | Perfis                |
+| ----------------------------- | ----------------------- | ---------------------- | --------------------- |
+| Dono                          | Lê, cria, altera, apaga | Lê e altera            | Lê e altera o próprio |
+| Quem recebeu compartilhamento | **Só lê**               | Não vê                 | Lê o nome do dono     |
+| Outro usuário logado          | Não vê                  | Não vê                 | Não vê                |
+| Visitante sem login           | Sem acesso              | Sem acesso             | Sem acesso            |
 
 Para compartilhar, o app chama a função `share_with_email('email@exemplo.com')`. Quem compartilhou pode revogar, e quem recebe pode sair do compartilhamento, apagando a linha em `shares`.
 

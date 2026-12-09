@@ -21,6 +21,11 @@ export default function TransactionEditor({ transaction, defaultDate, defaultCar
   }
 
   return (
-    <TransactionForm transaction={transaction} defaultDate={defaultDate} defaultCardId={defaultCardId} onClose={onClose} />
+    <TransactionForm
+      transaction={transaction}
+      defaultDate={defaultDate}
+      defaultCardId={defaultCardId}
+      onClose={onClose}
+    />
   )
 }

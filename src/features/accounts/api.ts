@@ -4,10 +4,9 @@ import { supabase } from '../../lib/supabase'
 import type { Account, AccountBalance } from '../../types/database'
 import { useAuth } from '../auth/AuthContext'
 
-export type AccountInput = Pick<
-  Account,
-  'name' | 'type' | 'initial_balance_cents' | 'color' | 'include_in_total'
-> & { id?: string }
+export type AccountInput = Pick<Account, 'name' | 'type' | 'initial_balance_cents' | 'color' | 'include_in_total'> & {
+  id?: string
+}
 
 /** Contas do próprio usuário (o RLS também devolveria as compartilhadas). */
 export function useAccounts() {

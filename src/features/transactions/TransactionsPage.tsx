@@ -1,13 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import {
-  Alert,
-  Button,
-  Card,
-  EmptyState,
-  ListSkeleton,
-  PageHeader,
-} from '../../components/ui'
+import { Alert, Button, Card, EmptyState, ListSkeleton, PageHeader } from '../../components/ui'
 import { addMonths, firstDayOfMonth, formatDayHeading, formatMonth, todayIso } from '../../lib/dates'
 import { dbErrorMessage } from '../../lib/dbErrors'
 import { formatCents } from '../../lib/money'
@@ -35,7 +28,8 @@ export default function TransactionsPage() {
   function whereLabel(t: Transaction): string {
     const acc = (id: string | null) => accountName.get(id ?? '') ?? '?'
     if (t.kind === 'transfer') return `${acc(t.account_id)} → ${acc(t.transfer_account_id)}`
-    if (t.kind === 'card_payment') return `${acc(t.account_id)} → 💳 ${cardById.get(t.credit_card_id ?? '')?.name ?? '?'}`
+    if (t.kind === 'card_payment')
+      return `${acc(t.account_id)} → 💳 ${cardById.get(t.credit_card_id ?? '')?.name ?? '?'}`
     if (t.credit_card_id) {
       const name = cardById.get(t.credit_card_id)?.name ?? '?'
       return `💳 ${name}${t.invoice_month ? ` · fatura ${formatMonth(t.invoice_month).toLowerCase()}` : ''}`
@@ -88,7 +82,11 @@ export default function TransactionsPage() {
       <div className="mb-4 grid grid-cols-3 gap-2">
         <Summary label="Receitas" value={income} tone="text-emerald-600" />
         <Summary label="Despesas" value={expense} tone="text-red-600" />
-        <Summary label="Resultado" value={income - expense} tone={income - expense < 0 ? 'text-red-600' : 'text-slate-900'} />
+        <Summary
+          label="Resultado"
+          value={income - expense}
+          tone={income - expense < 0 ? 'text-red-600' : 'text-slate-900'}
+        />
       </div>
 
       {!accounts.isLoading && !hasAccounts ? (

@@ -6,7 +6,12 @@ import { useFeedback } from '../../components/feedback/FeedbackContext'
 import MoneyInput from '../../components/MoneyInput'
 import type { CreditCard, Transaction } from '../../types/database'
 import { useAccounts } from '../accounts/api'
-import { useCreateTransactions, useDeleteTransaction, useRestoreTransactions, useUpdateTransaction } from '../transactions/api'
+import {
+  useCreateTransactions,
+  useDeleteTransaction,
+  useRestoreTransactions,
+  useUpdateTransaction,
+} from '../transactions/api'
 
 interface Props {
   card: CreditCard
@@ -60,7 +65,13 @@ export default function PaymentForm({ card, invoiceMonth, suggestedCents = 0, pa
       if (payment) await update.mutateAsync({ original: payment, changes: fields, scope: 'one' })
       else
         await create.mutateAsync([
-          { ...fields, recurrence: 'none', recurrence_group_id: null, installment_number: null, installment_total: null },
+          {
+            ...fields,
+            recurrence: 'none',
+            recurrence_group_id: null,
+            installment_number: null,
+            installment_total: null,
+          },
         ])
       onClose()
       toast(payment ? 'Pagamento atualizado' : 'Pagamento registrado')
@@ -71,12 +82,22 @@ export default function PaymentForm({ card, invoiceMonth, suggestedCents = 0, pa
 
   async function handleDelete() {
     if (!payment) return
-    const ok = await confirm({ title: 'Excluir pagamento?', message: 'O valor volta a constar como devido na fatura.', confirmLabel: 'Excluir', tone: 'danger' })
+    const ok = await confirm({
+      title: 'Excluir pagamento?',
+      message: 'O valor volta a constar como devido na fatura.',
+      confirmLabel: 'Excluir',
+      tone: 'danger',
+    })
     if (!ok) return
     try {
       const deleted = await remove.mutateAsync({ original: payment, scope: 'one' })
       onClose()
-      toast('Pagamento excluído', { action: { label: 'Desfazer', onClick: () => restore.mutateAsync(deleted).then(() => toast('Exclusão desfeita')) } })
+      toast('Pagamento excluído', {
+        action: {
+          label: 'Desfazer',
+          onClick: () => restore.mutateAsync(deleted).then(() => toast('Exclusão desfeita')),
+        },
+      })
     } catch (err) {
       setError(dbErrorMessage(err))
     }
@@ -89,7 +110,7 @@ export default function PaymentForm({ card, invoiceMonth, suggestedCents = 0, pa
       open
       title={`${payment ? 'Editar pagamento' : 'Pagar fatura'} · ${formatMonth(payment?.invoice_month ?? invoiceMonth)}`}
       onClose={onClose}
-    
+
       footer={
         <Button type="submit" form="payment-form" className="w-full" disabled={busy}>
           {busy ? 'Salvando...' : payment ? 'Salvar' : 'Registrar pagamento'}
@@ -100,9 +121,29 @@ export default function PaymentForm({ card, invoiceMonth, suggestedCents = 0, pa
         <p className="text-sm text-slate-600">
           Cartão <strong>{card.name}</strong>. O valor sai da conta escolhida e abate da fatura.
         </p>
-        <MoneyInput id="pay-amount" label="Valor pago" required hint="Pode ser parcial." value={amount} onChange={setAmount} />
-        <TextField id="pay-date" label="Data do pagamento" type="date" required value={date} onChange={(e) => setDate(e.target.value)} />
-        <SelectField id="pay-account" label="Pago com a conta" required value={accountId} onChange={(e) => setAccountId(e.target.value)}>
+        <MoneyInput
+          id="pay-amount"
+          label="Valor pago"
+          required
+          hint="Pode ser parcial."
+          value={amount}
+          onChange={setAmount}
+        />
+        <TextField
+          id="pay-date"
+          label="Data do pagamento"
+          type="date"
+          required
+          value={date}
+          onChange={(e) => setDate(e.target.value)}
+        />
+        <SelectField
+          id="pay-account"
+          label="Pago com a conta"
+          required
+          value={accountId}
+          onChange={(e) => setAccountId(e.target.value)}
+        >
           <option value="" disabled>
             Escolha
           </option>

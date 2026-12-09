@@ -1,4 +1,10 @@
-import { useEffect, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from 'react'
+import {
+  useEffect,
+  type ButtonHTMLAttributes,
+  type InputHTMLAttributes,
+  type ReactNode,
+  type SelectHTMLAttributes,
+} from 'react'
 
 type ButtonVariant = 'primary' | 'secondary' | 'ghost'
 
@@ -44,9 +50,7 @@ export function TextField({
 
 export function Alert({ tone, children }: { tone: 'error' | 'success'; children: ReactNode }) {
   const styles =
-    tone === 'error'
-      ? 'bg-red-50 text-red-800 ring-red-200'
-      : 'bg-emerald-50 text-emerald-800 ring-emerald-200'
+    tone === 'error' ? 'bg-red-50 text-red-800 ring-red-200' : 'bg-emerald-50 text-emerald-800 ring-emerald-200'
   return (
     <p role={tone === 'error' ? 'alert' : 'status'} className={`rounded-xl p-3 text-sm ring-1 ${styles}`}>
       {children}
@@ -141,7 +145,11 @@ export function SegmentedControl<T extends string>({
   label: string
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className="grid auto-cols-fr grid-flow-col gap-1 rounded-xl bg-slate-100 p-1">
+    <div
+      role="radiogroup"
+      aria-label={label}
+      className="grid auto-cols-fr grid-flow-col gap-1 rounded-xl bg-slate-100 p-1"
+    >
       {options.map((o) => (
         <button
           key={o.value}
@@ -225,7 +233,15 @@ export function PageHeader({ title, action }: { title: string; action?: ReactNod
   )
 }
 
-export function EmptyState({ title, description, action }: { title: string; description?: string; action?: ReactNode }) {
+export function EmptyState({
+  title,
+  description,
+  action,
+}: {
+  title: string
+  description?: string
+  action?: ReactNode
+}) {
   return (
     <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
       <p className="font-semibold text-slate-800">{title}</p>
@@ -252,8 +268,18 @@ export function ColorDot({ color, icon }: { color: string; icon?: string | null 
 }
 
 export const COLOR_OPTIONS = [
-  '#0f766e', '#16a34a', '#22c55e', '#0ea5e9', '#2563eb', '#6366f1',
-  '#8b5cf6', '#ec4899', '#ef4444', '#f97316', '#eab308', '#64748b',
+  '#0f766e',
+  '#16a34a',
+  '#22c55e',
+  '#0ea5e9',
+  '#2563eb',
+  '#6366f1',
+  '#8b5cf6',
+  '#ec4899',
+  '#ef4444',
+  '#f97316',
+  '#eab308',
+  '#64748b',
 ]
 
 export function ColorPicker({ value, onChange }: { value: string; onChange: (color: string) => void }) {
@@ -282,7 +308,10 @@ export function ListSkeleton({ rows = 4 }: { rows?: number }) {
   return (
     <div className="rounded-2xl bg-white shadow-sm ring-1 ring-slate-200" aria-busy="true" aria-label="Carregando">
       {Array.from({ length: rows }, (_, i) => (
-        <div key={i} className="flex animate-pulse items-center gap-3 border-b border-slate-100 px-4 py-3 last:border-0">
+        <div
+          key={i}
+          className="flex animate-pulse items-center gap-3 border-b border-slate-100 px-4 py-3 last:border-0"
+        >
           <div className="h-9 w-9 rounded-full bg-slate-200" />
           <div className="flex-1 space-y-2">
             <div className="h-3 w-2/5 rounded bg-slate-200" />

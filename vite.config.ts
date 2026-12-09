@@ -17,8 +17,7 @@ export default defineConfig({
       manifest: {
         name: 'Julius: finanças pessoais',
         short_name: 'Julius',
-        description:
-          'Controle de finanças pessoais com contas, cartões de crédito, faturas e dashboard.',
+        description: 'Controle de finanças pessoais com contas, cartões de crédito, faturas e dashboard.',
         lang: 'pt-BR',
         start_url: BASE,
         scope: BASE,

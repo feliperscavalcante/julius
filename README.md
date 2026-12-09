@@ -26,14 +26,14 @@ Controle de finanças pessoais com contas, cartões de crédito, faturas e dashb
 
 ## Stack
 
-| Camada | Tecnologia |
-|---|---|
-| Interface | React, TypeScript, Vite |
-| Estilo | Tailwind CSS |
-| App instalável | vite-plugin-pwa |
-| Dados e autenticação | Supabase (Postgres com RLS) |
-| Testes | Vitest |
-| Hospedagem | GitHub Pages com GitHub Actions |
+| Camada               | Tecnologia                      |
+| -------------------- | ------------------------------- |
+| Interface            | React, TypeScript, Vite         |
+| Estilo               | Tailwind CSS                    |
+| App instalável       | vite-plugin-pwa                 |
+| Dados e autenticação | Supabase (Postgres com RLS)     |
+| Testes               | Vitest                          |
+| Hospedagem           | GitHub Pages com GitHub Actions |
 
 ## Segurança dos dados
 
@@ -56,13 +56,13 @@ npm run dev
 
 ### Scripts
 
-| Comando | O que faz |
-|---|---|
-| `npm run dev` | Servidor de desenvolvimento |
-| `npm run build` | Verifica tipos e gera a versão de produção em `dist/` |
-| `npm test` | Roda os testes |
-| `npm run lint` | Verifica o código com oxlint |
-| `npm run preview` | Serve a versão de produção localmente |
+| Comando           | O que faz                                             |
+| ----------------- | ----------------------------------------------------- |
+| `npm run dev`     | Servidor de desenvolvimento                           |
+| `npm run build`   | Verifica tipos e gera a versão de produção em `dist/` |
+| `npm test`        | Roda os testes                                        |
+| `npm run lint`    | Verifica o código com oxlint                          |
+| `npm run preview` | Serve a versão de produção localmente                 |
 
 ## Banco de dados
 

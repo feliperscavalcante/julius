@@ -1,5 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { FeedbackContext, type ConfirmOptions, type ConfirmResult, type Feedback, type ToastOptions } from './FeedbackContext'
+import {
+  FeedbackContext,
+  type ConfirmOptions,
+  type ConfirmResult,
+  type Feedback,
+  type ToastOptions,
+} from './FeedbackContext'
 
 interface ToastItem extends ToastOptions {
   id: number
@@ -66,7 +72,11 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
                 {t.action.label}
               </button>
             )}
-            <button aria-label="Fechar aviso" className="shrink-0 opacity-70 hover:opacity-100" onClick={() => dismiss(t.id)}>
+            <button
+              aria-label="Fechar aviso"
+              className="shrink-0 opacity-70 hover:opacity-100"
+              onClick={() => dismiss(t.id)}
+            >
               ✕
             </button>
           </div>

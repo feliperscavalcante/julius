@@ -70,7 +70,12 @@ export interface InvoiceTotals {
  * Situação da fatura em `today`.
  * Uma fatura é "futura" quando a compra de hoje ainda não cairia nela.
  */
-export function invoiceStatus(invoiceMonth: string, card: CardDays, totals: InvoiceTotals, today: string): InvoiceStatus {
+export function invoiceStatus(
+  invoiceMonth: string,
+  card: CardDays,
+  totals: InvoiceTotals,
+  today: string,
+): InvoiceStatus {
   const remaining = totals.total_cents - totals.paid_cents
   if (totals.total_cents <= 0 && totals.paid_cents <= 0) return 'empty'
   if (remaining <= 0) return 'paid'
