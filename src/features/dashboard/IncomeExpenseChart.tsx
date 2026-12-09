@@ -125,31 +125,33 @@ export default function IncomeExpenseChart({ data }: { data: MonthTotals[] }) {
       </button>
 
       {/* Tabela: sempre disponível para leitores de tela; visível quando pedida */}
-      <table className={showTable ? 'mt-2 w-full text-sm' : 'sr-only'}>
-        <caption className="sr-only">Receitas e despesas por mês</caption>
-        <thead>
-          <tr className="text-left text-xs text-slate-500">
-            <th className="py-1 font-medium">Mês</th>
-            <th className="py-1 text-right font-medium">Receitas</th>
-            <th className="py-1 text-right font-medium">Despesas</th>
-            <th className="py-1 text-right font-medium">Resultado</th>
-          </tr>
-        </thead>
-        <tbody className="tabular-nums">
-          {data.map((d) => (
-            <tr key={d.month} className="border-t border-slate-100">
-              <td className="py-1.5">{formatMonth(d.month)}</td>
-              <td className="py-1.5 text-right">{formatCents(d.income_cents)}</td>
-              <td className="py-1.5 text-right">{formatCents(d.expense_cents)}</td>
-              <td
-                className={`py-1.5 text-right font-semibold ${d.income_cents - d.expense_cents < 0 ? 'text-red-600' : ''}`}
-              >
-                {formatCents(d.income_cents - d.expense_cents)}
-              </td>
+      <div className={showTable ? 'mt-2 overflow-x-auto' : 'sr-only'}>
+        <table className="w-full text-sm">
+          <caption className="sr-only">Receitas e despesas por mês</caption>
+          <thead>
+            <tr className="text-left text-xs text-slate-500">
+              <th className="py-1 font-medium">Mês</th>
+              <th className="py-1 text-right font-medium">Receitas</th>
+              <th className="py-1 text-right font-medium">Despesas</th>
+              <th className="py-1 text-right font-medium">Resultado</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody className="tabular-nums">
+            {data.map((d) => (
+              <tr key={d.month} className="border-t border-slate-100">
+                <td className="py-1.5">{formatMonth(d.month)}</td>
+                <td className="py-1.5 text-right">{formatCents(d.income_cents)}</td>
+                <td className="py-1.5 text-right">{formatCents(d.expense_cents)}</td>
+                <td
+                  className={`py-1.5 text-right font-semibold ${d.income_cents - d.expense_cents < 0 ? 'text-red-600' : ''}`}
+                >
+                  {formatCents(d.income_cents - d.expense_cents)}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   )
 }

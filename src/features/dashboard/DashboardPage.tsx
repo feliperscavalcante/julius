@@ -1,7 +1,7 @@
-import { useMemo } from 'react'
+import { AlertTriangle } from 'lucide-react'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Alert, Card, ListSkeleton } from '../../components/ui'
-import { dbErrorMessage } from '../../lib/dbErrors'
+import { Alert, Button, Card, ColorDot, ListSkeleton } from '../../components/ui'
 import {
   addDays,
   addMonths,
@@ -11,21 +11,29 @@ import {
   lastDayOfMonth,
   todayIso,
 } from '../../lib/dates'
+import { dbErrorMessage } from '../../lib/dbErrors'
 import { formatCents } from '../../lib/money'
 import { useAccountBalances, useAccounts } from '../accounts/api'
 import { useAuth } from '../auth/AuthContext'
-import { useDataOwner } from '../sharing/DataOwnerContext'
+import { useBudgets } from '../budgets/api'
+import { ProgressBar } from '../budgets/BudgetsPage'
+import { budgetProgress } from '../budgets/progress'
 import { invoiceKey, summarizeInvoice, useCardInvoices, useCards } from '../cards/api'
 import { invoiceDueDate, invoiceStatus, relevantInvoiceMonth } from '../cards/invoice'
 import { StatusBadge } from '../cards/StatusBadge'
 import { useCategories } from '../categories/api'
 import { useGoals } from '../goals/api'
 import { goalProgress } from '../goals/progress'
+import { useTransactionsSince, useUnpaidTransactions } from '../reports/api'
+import { accountEffect } from '../reports/reports'
+import { useDataOwner } from '../sharing/DataOwnerContext'
 import { useMonthTransactions, useTransactionsRange } from '../transactions/api'
+import BalanceSparkline from './BalanceSparkline'
+import { monthBalances, type InvoiceDue } from './balances'
 import CategoryBars from './CategoryBars'
 import GettingStarted from './GettingStarted'
 import IncomeExpenseChart from './IncomeExpenseChart'
-import { expensesByCategory, monthlyTotals, projectedBalance } from './metrics'
+import { expensesByCategory, monthlyTotals } from './metrics'
 
 const HISTORY_MONTHS = 6
 const UPCOMING_DAYS = 15
@@ -35,53 +43,98 @@ export default function DashboardPage() {
   const { readOnly, ownerName } = useDataOwner()
   const greeting = readOnly ? `Finanças de ${ownerName}` : `Olá${profile ? `, ${profile.display_name}` : ''}!`
   const today = todayIso()
-  const month = firstDayOfMonth(today)
-  const historyFrom = addMonths(month, -(HISTORY_MONTHS - 1))
+  const [month, setMonth] = useState(() => firstDayOfMonth(today))
+  const monthEnd = lastDayOfMonth(month)
+  const isCurrentMonth = month === firstDayOfMonth(today)
 
   const accounts = useAccounts()
   const balances = useAccountBalances()
   const categories = useCategories()
   const cards = useCards()
   const invoices = useCardInvoices()
-  const monthTx = useMonthTransactions(month)
   const goals = useGoals()
-  const history = useTransactionsRange(historyFrom, lastDayOfMonth(month))
+  const monthTx = useMonthTransactions(month)
+  const budgets = useBudgets(month)
+  const since = useTransactionsSince(month)
+  const unpaid = useUnpaidTransactions()
+  const history = useTransactionsRange(addMonths(month, -(HISTORY_MONTHS - 1)), monthEnd)
 
-  const activeAccounts = (accounts.data ?? []).filter((a) => !a.archived)
-  const activeCards = (cards.data ?? []).filter((c) => !c.archived)
-  const byKey = useMemo(
-    () => new Map((invoices.data ?? []).map((i) => [invoiceKey(i.credit_card_id, i.invoice_month), i])),
-    [invoices.data],
+  const activeAccounts = useMemo(() => (accounts.data ?? []).filter((a) => !a.archived), [accounts.data])
+  const activeCards = useMemo(() => (cards.data ?? []).filter((c) => !c.archived), [cards.data])
+  const includedIds = useMemo(
+    () => new Set(activeAccounts.filter((a) => a.include_in_total).map((a) => a.id)),
+    [activeAccounts],
+  )
+  const currentBalance = [...includedIds].reduce((sum, id) => sum + (balances.data?.get(id) ?? 0), 0)
+
+  // Faturas com saldo a pagar, com a data de vencimento de cada uma
+  const invoicesDue: InvoiceDue[] = useMemo(() => {
+    const cardById = new Map(activeCards.map((c) => [c.id, c]))
+    return (invoices.data ?? []).flatMap((i) => {
+      const card = cardById.get(i.credit_card_id)
+      const remaining = summarizeInvoice(i).remaining_cents
+      return card && remaining > 0
+        ? [{ due_date: invoiceDueDate(i.invoice_month, card), remaining_cents: remaining }]
+        : []
+    })
+  }, [invoices.data, activeCards])
+
+  const saldo = useMemo(
+    () =>
+      monthBalances({
+        current_cents: currentBalance,
+        includedIds,
+        fromMonthStart: since.data ?? [],
+        unpaid: unpaid.data ?? [],
+        invoices: invoicesDue,
+        month,
+        today,
+      }),
+    [currentBalance, includedIds, since.data, unpaid.data, invoicesDue, month, today],
   )
 
-  const balance = activeAccounts
-    .filter((a) => a.include_in_total)
-    .reduce((sum, a) => sum + (balances.data?.get(a.id) ?? 0), 0)
-
-  // Faturas: a que merece atenção agora em cada cartão
+  // Faturas que merecem atenção agora em cada cartão
+  const byKey = new Map((invoices.data ?? []).map((i) => [invoiceKey(i.credit_card_id, i.invoice_month), i]))
   const cardInvoices = activeCards.map((card) => {
     const totalsOf = (m: string) => summarizeInvoice(byKey.get(invoiceKey(card.id, m)))
     const m = relevantInvoiceMonth(card, today, totalsOf)
     const summary = totalsOf(m)
-    return { card, month: m, summary, due: invoiceDueDate(m, card), status: invoiceStatus(m, card, summary, today) }
+    return { card, summary, due: invoiceDueDate(m, card), status: invoiceStatus(m, card, summary, today) }
   })
-  const invoicesDueThisMonth = cardInvoices
-    .filter((i) => i.due <= lastDayOfMonth(month))
-    .reduce((s, i) => s + i.summary.remaining_cents, 0)
 
   const rows = monthTx.data ?? []
   const income = rows.filter((t) => t.kind === 'income').reduce((s, t) => s + t.amount_cents, 0)
   const expense = rows.filter((t) => t.kind === 'expense').reduce((s, t) => s + t.amount_cents, 0)
-  const projected = projectedBalance(balance, rows, month, invoicesDueThisMonth)
+  const savingsRate = income > 0 ? Math.round(((income - expense) / income) * 100) : null
 
+  // Despesas pendentes em conta até o fim do mês (inclui atrasadas)
+  const pendingExpenses = (unpaid.data ?? []).filter(
+    (t) => t.kind === 'expense' && !t.credit_card_id && t.date <= monthEnd,
+  )
+  const pendingTotal = pendingExpenses.reduce((s, t) => s + t.amount_cents, 0)
+
+  // Previsto por conta no fim do mês (saldo + pendentes da própria conta)
+  const projectedByAccount = (accountId: string) =>
+    (balances.data?.get(accountId) ?? 0) +
+    (unpaid.data ?? []).filter((t) => t.date <= monthEnd).reduce((s, t) => s + accountEffect(t, accountId), 0)
+
+  const recentExpenses = rows
+    .filter((t) => t.kind === 'expense')
+    .sort((a, b) => b.date.localeCompare(a.date) || b.created_at.localeCompare(a.created_at))
+    .slice(0, 5)
+  const categoryById = new Map((categories.data ?? []).map((c) => [c.id, c]))
+  const cardName = new Map(activeCards.map((c) => [c.id, c.name]))
+  const accountName = new Map((accounts.data ?? []).map((a) => [a.id, a.name]))
+
+  const budget = budgetProgress(budgets.data ?? [], rows, categories.data ?? [], month)
   const slices = expensesByCategory(rows, categories.data ?? [], month)
   const totals = monthlyTotals(history.data ?? [], month, HISTORY_MONTHS)
 
-  // Próximos vencimentos: contas pendentes e faturas nos próximos dias
+  // Próximos vencimentos (só no mês atual)
   const limit = addDays(today, UPCOMING_DAYS)
   const upcoming = [
-    ...rows
-      .filter((t) => !t.paid && !t.credit_card_id && t.kind === 'expense' && t.date <= limit)
+    ...pendingExpenses
+      .filter((t) => t.date <= limit)
       .map((t) => ({ key: t.id, label: t.description, date: t.date, amount: t.amount_cents, href: '/lancamentos' })),
     ...cardInvoices
       .filter((i) => i.summary.remaining_cents > 0 && i.due <= limit)
@@ -95,12 +148,16 @@ export default function DashboardPage() {
   ].sort((a, b) => a.date.localeCompare(b.date))
 
   const loading = accounts.isLoading || balances.isLoading || monthTx.isLoading
-  const loadError = [accounts, balances, categories, cards, invoices, monthTx, history].find((q) => q.error)?.error
+  const loadError = [accounts, balances, categories, cards, invoices, monthTx, history, since, unpaid].find(
+    (q) => q.error,
+  )?.error
+
+  const header = <h1 className="text-2xl font-bold">{greeting}</h1>
 
   if (loadError) {
     return (
       <section className="flex flex-col gap-4">
-        <h1 className="text-2xl font-bold">{greeting}</h1>
+        {header}
         <Alert tone="error">{dbErrorMessage(loadError)}</Alert>
       </section>
     )
@@ -109,49 +166,105 @@ export default function DashboardPage() {
   if (!loading && activeAccounts.length === 0) {
     return (
       <section className="flex flex-col gap-4">
-        <h1 className="text-2xl font-bold">{greeting}</h1>
+        {header}
         {!readOnly && <GettingStarted />}
       </section>
     )
   }
 
+  const tone = (v: number | null) => (v !== null && v < 0 ? 'text-red-600' : '')
+  const middleValue = saldo.now_cents ?? saldo.projected_cents ?? 0
+  const rightValue = saldo.tense === 'past' ? (saldo.now_cents ?? 0) - saldo.start_cents : (saldo.projected_cents ?? 0)
+
   return (
     <section className="flex flex-col gap-4">
-      <h1 className="text-2xl font-bold">{greeting}</h1>
-
+      {header}
       {!readOnly && <GettingStarted />}
+
+      {/* Mês exibido */}
+      <div className="flex items-center justify-between rounded-2xl bg-white p-2 shadow-sm ring-1 ring-slate-200">
+        <Button variant="ghost" aria-label="Mês anterior" onClick={() => setMonth((m) => addMonths(m, -1))}>
+          ‹
+        </Button>
+        <button
+          className="font-semibold"
+          onClick={() => setMonth(firstDayOfMonth(today))}
+          title="Voltar para o mês atual"
+        >
+          {formatMonth(month)}
+        </button>
+        <Button variant="ghost" aria-label="Próximo mês" onClick={() => setMonth((m) => addMonths(m, 1))}>
+          ›
+        </Button>
+      </div>
 
       {loading ? (
         <ListSkeleton rows={3} />
       ) : (
-        <div className="grid gap-4 lg:grid-cols-2">
-          {/* Saldos */}
-          <Card className="p-5">
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <p className="text-sm text-slate-600">Saldo nas contas</p>
-                <p className={`text-2xl font-bold tabular-nums sm:text-3xl ${balance < 0 ? 'text-red-600' : ''}`}>
-                  {formatCents(balance)}
-                </p>
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          {/* Saldos do mês */}
+          <Card className="p-5 lg:col-span-2">
+            <dl className="flex flex-col gap-3">
+              <div className="text-center">
+                <dt className="text-xs text-slate-500">
+                  {saldo.tense === 'past'
+                    ? 'Saldo final'
+                    : saldo.tense === 'current'
+                      ? 'Saldo hoje'
+                      : 'Saldo no fim (previsto)'}
+                </dt>
+                <dd className={`text-2xl font-bold tabular-nums sm:text-3xl ${tone(middleValue)}`}>
+                  {formatCents(middleValue)}
+                </dd>
               </div>
-              <div>
-                <p className="text-sm text-slate-600">Previsto p/ fim do mês</p>
-                <p
-                  className={`text-2xl font-bold tabular-nums sm:text-3xl ${projected < 0 ? 'text-red-600' : 'text-slate-700'}`}
-                >
-                  {formatCents(projected)}
-                </p>
+              <div className="flex justify-between gap-3">
+                <div className="min-w-0">
+                  <dt className="text-xs text-slate-500">
+                    {saldo.tense === 'future' ? 'Início (previsto)' : 'Inicial'}
+                  </dt>
+                  <dd className={`truncate text-sm font-semibold tabular-nums ${tone(saldo.start_cents)}`}>
+                    {formatCents(saldo.start_cents)}
+                  </dd>
+                </div>
+                {saldo.tense !== 'future' && (
+                  <div className="min-w-0 text-right">
+                    <dt className="text-xs text-slate-500">
+                      {saldo.tense === 'past' ? 'Variação no mês' : 'Previsto no fim do mês'}
+                    </dt>
+                    <dd className={`truncate text-sm font-semibold tabular-nums ${tone(rightValue)}`}>
+                      {formatCents(rightValue)}
+                    </dd>
+                  </div>
+                )}
               </div>
-            </div>
-            <p className="mt-2 text-xs text-slate-500">
-              O previsto desconta contas pendentes e faturas que vencem até {formatShortDate(lastDayOfMonth(month))}.
-            </p>
+            </dl>
+            <BalanceSparkline daily={saldo.daily} />
+            {saldo.tense !== 'past' && (
+              <p className="mt-1 text-xs text-slate-500">
+                Previsto: saldo + receitas e despesas pendentes − faturas que vencem até {formatShortDate(monthEnd)}.
+              </p>
+            )}
           </Card>
 
-          {/* Mês */}
+          {/* Aviso de pendências */}
+          {pendingExpenses.length > 0 && saldo.tense !== 'future' && (
+            <Card className="flex items-center gap-3 p-4 lg:col-span-2">
+              <AlertTriangle aria-hidden="true" size={22} className="shrink-0 text-amber-600" />
+              <p className="min-w-0 flex-1 text-sm">
+                Você tem <strong>{pendingExpenses.length}</strong>{' '}
+                {pendingExpenses.length === 1 ? 'despesa pendente' : 'despesas pendentes'} no total de{' '}
+                <strong className="tabular-nums">{formatCents(pendingTotal)}</strong>.
+              </p>
+              <Link to="/lancamentos" className="shrink-0 text-sm font-semibold text-brand-700">
+                Ver
+              </Link>
+            </Card>
+          )}
+
+          {/* Receitas, despesas e economia do mês */}
           <Card className="p-5">
             <div className="mb-3 flex items-baseline justify-between">
-              <p className="text-sm text-slate-600">{formatMonth(month)}</p>
+              <p className="text-sm text-slate-600">Receitas e despesas</p>
               <Link to="/lancamentos" className="text-sm font-semibold text-brand-700">
                 Lançamentos →
               </Link>
@@ -161,34 +274,79 @@ export default function DashboardPage() {
               <Stat label="Despesas" value={expense} tone="text-red-600" />
               <Stat label="Resultado" value={income - expense} tone={income - expense < 0 ? 'text-red-600' : ''} />
             </dl>
-          </Card>
-
-          {/* Próximos vencimentos */}
-          <Card className="p-5">
-            <p className="mb-3 text-sm text-slate-600">Vencimentos nos próximos {UPCOMING_DAYS} dias</p>
-            {upcoming.length === 0 ? (
-              <p className="text-sm text-slate-500">Nada pendente. 🎉</p>
-            ) : (
-              <ul className="flex flex-col divide-y divide-slate-100">
-                {upcoming.map((u) => (
-                  <li key={u.key}>
-                    <Link to={u.href} className="flex items-center gap-3 py-2">
-                      <span
-                        className={`w-12 shrink-0 text-xs font-semibold ${u.date < today ? 'text-red-600' : 'text-slate-500'}`}
-                      >
-                        {u.date < today ? 'atrasado' : formatShortDate(u.date).slice(0, 5)}
-                      </span>
-                      <span className="min-w-0 flex-1 truncate">{u.label}</span>
-                      <span className="font-semibold tabular-nums">{formatCents(u.amount)}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+            {savingsRate !== null && (
+              <p className="mt-3 text-sm text-slate-600">
+                {savingsRate >= 0 ? (
+                  <>
+                    Você guardou <strong className="text-emerald-600">{savingsRate}%</strong> do que recebeu.
+                  </>
+                ) : (
+                  <>
+                    Gastou <strong className="text-red-600">{-savingsRate}%</strong> a mais do que recebeu.
+                  </>
+                )}
+              </p>
             )}
           </Card>
 
+          {/* Contas */}
+          <Card className="p-5">
+            <div className="mb-3 flex items-baseline justify-between">
+              <p className="text-sm text-slate-600">
+                Contas{!isCurrentMonth && <span className="text-xs text-slate-500"> · saldo hoje</span>}
+              </p>
+              <Link to="/contas" className="text-sm font-semibold text-brand-700">
+                Ver contas →
+              </Link>
+            </div>
+            <ul className="flex flex-col gap-2">
+              {activeAccounts.map((a) => (
+                <li key={a.id} className="flex items-center gap-3">
+                  <ColorDot color={a.color} icon="🏦" />
+                  <span className="min-w-0 flex-1 truncate text-sm font-medium">{a.name}</span>
+                  <span className="text-right tabular-nums">
+                    <span className={`block text-sm font-semibold ${tone(balances.data?.get(a.id) ?? 0)}`}>
+                      {formatCents(balances.data?.get(a.id) ?? 0)}
+                    </span>
+                    {saldo.tense !== 'past' && (
+                      <span className="block text-[11px] text-slate-500">
+                        previsto {formatCents(projectedByAccount(a.id))}
+                      </span>
+                    )}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </Card>
+
+          {/* Próximos vencimentos */}
+          {isCurrentMonth && (
+            <Card className="p-5">
+              <p className="mb-3 text-sm text-slate-600">Vencimentos nos próximos {UPCOMING_DAYS} dias</p>
+              {upcoming.length === 0 ? (
+                <p className="text-sm text-slate-500">Nada pendente. 🎉</p>
+              ) : (
+                <ul className="flex flex-col divide-y divide-slate-100">
+                  {upcoming.map((u) => (
+                    <li key={u.key}>
+                      <Link to={u.href} className="flex items-center gap-3 py-2">
+                        <span
+                          className={`w-14 shrink-0 text-xs font-semibold ${u.date < today ? 'text-red-600' : 'text-slate-500'}`}
+                        >
+                          {u.date < today ? 'atrasado' : formatShortDate(u.date).slice(0, 5)}
+                        </span>
+                        <span className="min-w-0 flex-1 truncate">{u.label}</span>
+                        <span className="font-semibold tabular-nums">{formatCents(u.amount)}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Card>
+          )}
+
           {/* Faturas */}
-          {cardInvoices.length > 0 && (
+          {isCurrentMonth && cardInvoices.length > 0 && (
             <Card className="p-5">
               <div className="mb-3 flex items-baseline justify-between">
                 <p className="text-sm text-slate-600">Faturas</p>
@@ -212,6 +370,74 @@ export default function DashboardPage() {
               </ul>
             </Card>
           )}
+
+          {/* Orçamentos */}
+          <Card className="p-5">
+            <div className="mb-3 flex items-baseline justify-between">
+              <p className="text-sm text-slate-600">Orçamentos</p>
+              <Link to="/orcamentos" className="text-sm font-semibold text-brand-700">
+                {budget.rows.length ? 'Ver todos →' : 'Criar →'}
+              </Link>
+            </div>
+            {budget.rows.length === 0 ? (
+              <p className="text-sm text-slate-500">
+                Nenhum orçamento definido para {formatMonth(month).toLowerCase()}.
+              </p>
+            ) : (
+              <ul className="flex flex-col gap-3">
+                {budget.rows.slice(0, 4).map((r) => (
+                  <li key={r.budget.id}>
+                    <div className="flex items-baseline justify-between gap-3 text-sm">
+                      <span className="min-w-0 truncate">
+                        {r.category?.icon} {r.category?.name}
+                      </span>
+                      <span className="shrink-0 tabular-nums">
+                        <strong>{formatCents(r.spent_cents)}</strong>
+                        <span className="text-xs text-slate-500"> de {formatCents(r.budget.amount_cents)}</span>
+                      </span>
+                    </div>
+                    <ProgressBar percent={r.percent} level={r.level} />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+
+          {/* Últimas despesas */}
+          <Card className="p-5">
+            <div className="mb-3 flex items-baseline justify-between">
+              <p className="text-sm text-slate-600">Últimas despesas</p>
+              <Link to="/lancamentos" className="text-sm font-semibold text-brand-700">
+                Ver todas →
+              </Link>
+            </div>
+            {recentExpenses.length === 0 ? (
+              <p className="text-sm text-slate-500">Nenhuma despesa neste mês.</p>
+            ) : (
+              <ul className="flex flex-col gap-2">
+                {recentExpenses.map((t) => {
+                  const c = t.category_id ? categoryById.get(t.category_id) : undefined
+                  return (
+                    <li key={t.id} className="flex items-center gap-3">
+                      <ColorDot color={c?.color ?? '#64748b'} icon={c?.icon} />
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-sm font-medium">{t.description}</span>
+                        <span className="block truncate text-xs text-slate-500">
+                          {formatShortDate(t.date).slice(0, 5)} ·{' '}
+                          {t.credit_card_id
+                            ? `💳 ${cardName.get(t.credit_card_id) ?? ''}`
+                            : accountName.get(t.account_id ?? '')}
+                        </span>
+                      </span>
+                      <span className={`text-sm font-semibold tabular-nums ${t.paid ? '' : 'opacity-60'}`}>
+                        {formatCents(t.amount_cents)}
+                      </span>
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+          </Card>
 
           {/* Objetivos */}
           {(goals.data ?? []).length > 0 && (
@@ -251,17 +477,19 @@ export default function DashboardPage() {
 
           {/* Despesas por categoria */}
           <Card className="p-5">
-            <p className="mb-3 text-sm text-slate-600">Despesas por categoria · {formatMonth(month).toLowerCase()}</p>
+            <p className="mb-3 text-sm text-slate-600">Despesas por categoria</p>
             {slices.length === 0 ? (
-              <p className="text-sm text-slate-500">Nenhuma despesa neste mês ainda.</p>
+              <p className="text-sm text-slate-500">Nenhuma despesa neste mês.</p>
             ) : (
               <CategoryBars slices={slices} />
             )}
           </Card>
 
           {/* Histórico */}
-          <Card className="p-5">
-            <p className="mb-3 text-sm text-slate-600">Receitas e despesas · últimos {HISTORY_MONTHS} meses</p>
+          <Card className="p-5 lg:col-span-2">
+            <p className="mb-3 text-sm text-slate-600">
+              Receitas e despesas · {HISTORY_MONTHS} meses até {formatMonth(month).toLowerCase()}
+            </p>
             {history.isLoading ? <ListSkeleton rows={2} /> : <IncomeExpenseChart data={totals} />}
           </Card>
         </div>

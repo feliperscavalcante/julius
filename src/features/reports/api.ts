@@ -9,7 +9,7 @@ const PAGE = 1000
  * O Supabase devolve no máximo 1000 linhas por consulta. Relatórios de
  * períodos longos podem passar disso, então buscamos página por página.
  */
-async function fetchAllPages(
+export async function fetchAllPages(
   build: (from: number, to: number) => PromiseLike<{ data: Transaction[] | null; error: unknown }>,
 ): Promise<Transaction[]> {
   const all: Transaction[] = []
@@ -56,6 +56,46 @@ export function useAccountTransactionsUntil(accountId: string, to: string) {
           .eq('user_id', ownerId!)
           .or(`account_id.eq.${accountId},transfer_account_id.eq.${accountId}`)
           .lte('date', to)
+          .order('date')
+          .order('id')
+          .range(a, b),
+      ),
+  })
+}
+
+/** Todos os lançamentos com data a partir de um dia (para os saldos do resumo). */
+export function useTransactionsSince(from: string) {
+  const ownerId = useOwnerId()
+  return useQuery({
+    queryKey: ['transactions', ownerId, 'since', from],
+    enabled: !!ownerId && !!from,
+    queryFn: () =>
+      fetchAllPages((a, b) =>
+        supabase
+          .from('transactions')
+          .select('*')
+          .eq('user_id', ownerId!)
+          .gte('date', from)
+          .order('date')
+          .order('id')
+          .range(a, b),
+      ),
+  })
+}
+
+/** Todos os lançamentos pendentes (contas a pagar e a receber), de qualquer data. */
+export function useUnpaidTransactions() {
+  const ownerId = useOwnerId()
+  return useQuery({
+    queryKey: ['transactions', ownerId, 'unpaid'],
+    enabled: !!ownerId,
+    queryFn: () =>
+      fetchAllPages((a, b) =>
+        supabase
+          .from('transactions')
+          .select('*')
+          .eq('user_id', ownerId!)
+          .eq('paid', false)
           .order('date')
           .order('id')
           .range(a, b),

@@ -2,6 +2,8 @@ import { useAccountBalances, useAccounts } from '../features/accounts/api'
 import { useCardInvoices, useCards } from '../features/cards/api'
 import { useCategories } from '../features/categories/api'
 import { useGoals } from '../features/goals/api'
+import { useBudgets } from '../features/budgets/api'
+import { useTransactionsSince, useUnpaidTransactions } from '../features/reports/api'
 import { useMonthTransactions, useTransactionsRange } from '../features/transactions/api'
 import { addMonths, firstDayOfMonth, lastDayOfMonth, todayIso } from './dates'
 
@@ -19,6 +21,9 @@ export function usePrefetchCoreData() {
   useGoals()
   const month = firstDayOfMonth(todayIso())
   useMonthTransactions(month)
-  // Histórico do dashboard (mesma chave usada em DashboardPage)
+  // Dados do resumo (mesmas chaves usadas em DashboardPage)
   useTransactionsRange(addMonths(month, -5), lastDayOfMonth(month))
+  useTransactionsSince(month)
+  useUnpaidTransactions()
+  useBudgets(month)
 }

@@ -7,6 +7,8 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ### Corrigido
 
+- Tabela oculta do gráfico do resumo deixava a página mais larga que a tela do celular.
+- Botões de excluir e principais legíveis ao passar o mouse no modo escuro.
 - Erro de permissão ao salvar: projetos novos do Supabase exigem GRANT explícito nas tabelas (migração 5). Os testes locais agora simulam esse comportamento.
 - Campos de valor: máscara de moeda com dígitos entrando pela direita, separador de milhar e centavos automáticos, teclado numérico no celular e botão de sinal para saldo negativo.
 - Erros de carregamento agora aparecem na tela inicial com orientação, em vez de telas vazias.
@@ -29,12 +31,15 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ### Adicionado
 
+- Resumo navegável por mês: saldo inicial, saldo hoje e previsto no fim do mês, com linha diária (realizado × previsto).
+- Previsto por conta, aviso de despesas pendentes, taxa de economia do mês, últimas despesas e cartão de orçamentos no resumo.
+- Orçamentos mensais por categoria (migração 7), com cópia do mês anterior e alerta ao passar de 80%.
+- Menu lateral (gaveta no celular, fixo no computador) e botão "+" de novo lançamento em todas as telas.
 - Preferências: tema automático, claro ou escuro, e seis cores de destaque.
 - Pontos de restauração: criar, baixar como arquivo, importar, restaurar (com cópia automática antes e opção de desfazer) e cópia automática semanal.
 - Objetivos com progresso pelo saldo de uma conta e quanto guardar por mês até a data.
 - Relatórios por período: despesas/receitas por categoria, receitas × despesas mês a mês, extrato de conta (com saldo linha a linha) ou de cartão, e histórico de faturas.
 - Exportação dos relatórios em CSV, Excel (.xlsx) e PDF (pela impressão do navegador).
-- Aba "Mais" na navegação, com Objetivos, Relatórios, Categorias e Compartilhamento.
 - Tela de compartilhamento: compartilhar por e-mail (somente leitura), remover acesso, ver as finanças compartilhadas comigo e sair do compartilhamento.
 - Modo de visualização somente leitura, com faixa de aviso e botão para voltar às minhas finanças.
 - Alterar senha pelo menu de perfil.
