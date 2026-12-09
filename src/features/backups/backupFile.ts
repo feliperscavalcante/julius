@@ -7,6 +7,8 @@ export interface BackupData {
   credit_cards: unknown[]
   transactions: unknown[]
   goals: unknown[]
+  /** Desde a migração 7; arquivos antigos não têm */
+  budgets?: unknown[]
 }
 
 export interface BackupFile extends BackupData {

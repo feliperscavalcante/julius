@@ -23,6 +23,7 @@ const ReportsPage = lazy(() => import('./features/reports/ReportsPage'))
 const SharingPage = lazy(() => import('./features/sharing/SharingPage'))
 const PreferencesPage = lazy(() => import('./features/settings/PreferencesPage'))
 const BackupsPage = lazy(() => import('./features/backups/BackupsPage'))
+const BudgetsPage = lazy(() => import('./features/budgets/BudgetsPage'))
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -55,6 +56,7 @@ function AuthGate() {
             <Route path="/relatorios" element={<ReportsPage />} />
             <Route path="/preferencias" element={<PreferencesPage />} />
             <Route path="/restauracao" element={<BackupsPage />} />
+            <Route path="/orcamentos" element={<BudgetsPage />} />
             <Route path="/compartilhamento" element={<SharingPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
