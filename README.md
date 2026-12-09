@@ -1,2 +1,99 @@
-# julius
+# Julius
+
 Controle de finanças pessoais com contas, cartões de crédito, faturas e dashboard. PWA sincronizado entre celular e computador, com Supabase.
+
+**App:** https://feliperscavalcante.github.io/julius/
+
+## Funcionalidades
+
+### Fase 1 (em desenvolvimento)
+
+- [ ] Login com e-mail e senha
+- [ ] Contas (corrente, poupança, carteira, investimento)
+- [ ] Categorias e subcategorias de receitas e despesas
+- [ ] Lançamentos únicos, fixos e parcelados
+- [ ] Cartões de crédito com fechamento, vencimento e faturas
+- [ ] Dashboard com resumo mensal e gráficos
+- [ ] Compartilhamento somente leitura entre usuários
+- [ ] Instalação no celular (PWA)
+
+### Próximas fases
+
+- Objetivos financeiros
+- Relatórios com exportação (CSV, XLSX, PDF)
+- Personalização de aparência e preferências
+- Pontos de restauração (backup e restauração dos dados)
+
+## Stack
+
+| Camada | Tecnologia |
+|---|---|
+| Interface | React, TypeScript, Vite |
+| Estilo | Tailwind CSS |
+| App instalável | vite-plugin-pwa |
+| Dados e autenticação | Supabase (Postgres com RLS) |
+| Testes | Vitest |
+| Hospedagem | GitHub Pages com GitHub Actions |
+
+## Segurança dos dados
+
+- Cada usuário só edita os próprios dados. Isso é garantido pelas políticas RLS do Postgres, não pela interface.
+- O compartilhamento é sempre somente leitura.
+- O código usa apenas a chave publishable do Supabase. A chave `service_role` nunca entra no repositório.
+- Valores monetários são guardados em centavos inteiros para evitar erros de arredondamento.
+
+## Como rodar localmente
+
+Requisitos: Node.js 20 ou superior.
+
+```bash
+git clone https://github.com/feliperscavalcante/julius.git
+cd julius
+npm install
+cp .env.example .env.local   # preencha com os dados do seu projeto Supabase
+npm run dev
+```
+
+### Scripts
+
+| Comando | O que faz |
+|---|---|
+| `npm run dev` | Servidor de desenvolvimento |
+| `npm run build` | Verifica tipos e gera a versão de produção em `dist/` |
+| `npm test` | Roda os testes |
+| `npm run lint` | Verifica o código com oxlint |
+| `npm run preview` | Serve a versão de produção localmente |
+
+## Banco de dados
+
+As migrações ficam em `supabase/migrations/` e devem ser aplicadas em ordem, pelo SQL Editor do Supabase ou pela Supabase CLI. Detalhes em [`docs/banco-de-dados.md`](docs/banco-de-dados.md).
+
+## Estrutura de pastas
+
+```
+julius/
+├── .github/workflows/    # CI e deploy no GitHub Pages
+├── docs/                 # Documentação do projeto
+├── public/               # Ícones e arquivos estáticos
+├── src/
+│   ├── components/       # Componentes reutilizáveis de interface
+│   ├── features/         # Módulos por funcionalidade (contas, cartões...)
+│   ├── lib/              # Utilitários (cliente Supabase, dinheiro, datas)
+│   ├── pages/            # Telas
+│   └── types/            # Tipos compartilhados
+└── supabase/
+    └── migrations/       # Scripts SQL do banco, em ordem
+```
+
+## Padrão de commits
+
+O projeto segue [Conventional Commits](https://www.conventionalcommits.org/pt-br/):
+
+- `feat:` nova funcionalidade
+- `fix:` correção de bug
+- `docs:` documentação
+- `chore:` configuração e manutenção
+- `refactor:` mudança de código sem alterar comportamento
+- `test:` testes
+
+As mudanças de cada versão ficam no [`CHANGELOG.md`](CHANGELOG.md).
