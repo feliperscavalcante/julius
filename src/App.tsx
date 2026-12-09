@@ -1,11 +1,21 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
 import AppLayout from './components/AppLayout'
 import { FullScreenLoader } from './components/ui'
+import AccountsPage from './features/accounts/AccountsPage'
 import { useAuth } from './features/auth/AuthContext'
 import { AuthProvider } from './features/auth/AuthProvider'
 import LoginPage from './features/auth/LoginPage'
 import UpdatePasswordPage from './features/auth/UpdatePasswordPage'
+import CategoriesPage from './features/categories/CategoriesPage'
+import TransactionsPage from './features/transactions/TransactionsPage'
 import HomePage from './pages/HomePage'
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: { staleTime: 30_000, retry: 1, refetchOnWindowFocus: true },
+  },
+})
 
 function AuthGate() {
   const { loading, session, recoveringPassword } = useAuth()
@@ -18,6 +28,9 @@ function AuthGate() {
     <Routes>
       <Route element={<AppLayout />}>
         <Route path="/" element={<HomePage />} />
+        <Route path="/lancamentos" element={<TransactionsPage />} />
+        <Route path="/contas" element={<AccountsPage />} />
+        <Route path="/categorias" element={<CategoriesPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
@@ -27,10 +40,12 @@ function AuthGate() {
 // HashRouter (URLs com #) funciona no GitHub Pages sem configuração extra de servidor.
 export default function App() {
   return (
-    <AuthProvider>
-      <HashRouter>
-        <AuthGate />
-      </HashRouter>
-    </AuthProvider>
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <HashRouter>
+          <AuthGate />
+        </HashRouter>
+      </AuthProvider>
+    </QueryClientProvider>
   )
 }

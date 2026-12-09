@@ -12,4 +12,9 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 - Schema do banco: perfis, contas, categorias, cartões de crédito, lançamentos, objetivos, preferências e pontos de restauração.
 - Políticas RLS e compartilhamento somente leitura entre usuários, com testes em Postgres local.
 - Login, cadastro, recuperação de senha e saída, com mensagens em português.
+- Contas com saldo atual, arquivamento e saldo total.
+- Categorias e subcategorias, com 14 categorias padrão criadas no cadastro.
+- Lançamentos por mês: receitas, despesas e transferências, fixos mensais e parcelados, pago ou pendente.
+- Edição e exclusão de séries (só este ou este e os próximos).
+- Navegação inferior no celular e superior no computador.
 - CI no GitHub Actions (lint, testes e build) e deploy automático no GitHub Pages.

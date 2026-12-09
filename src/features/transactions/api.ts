@@ -1,0 +1,120 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { firstDayOfMonth, lastDayOfMonth } from '../../lib/dates'
+import { throwIfError } from '../../lib/dbErrors'
+import { supabase } from '../../lib/supabase'
+import type { NewTransaction, Transaction } from '../../types/database'
+import { useAuth } from '../auth/AuthContext'
+
+/** Em séries (fixos e parcelados): só este lançamento ou este e os seguintes. */
+export type SeriesScope = 'one' | 'future'
+
+/** Lançamentos do usuário cuja data cai no mês informado. */
+export function useMonthTransactions(month: string) {
+  const { user } = useAuth()
+  const from = firstDayOfMonth(month)
+  const to = lastDayOfMonth(month)
+  return useQuery({
+    queryKey: ['transactions', user?.id, from],
+    enabled: !!user,
+    queryFn: async () =>
+      throwIfError(
+        await supabase
+          .from('transactions')
+          .select('*')
+          .eq('user_id', user!.id)
+          .gte('date', from)
+          .lte('date', to)
+          .order('date', { ascending: false })
+          .order('created_at', { ascending: false }),
+      ) as Transaction[],
+  })
+}
+
+function useInvalidateFinancials() {
+  const qc = useQueryClient()
+  return () => {
+    void qc.invalidateQueries({ queryKey: ['transactions'] })
+    void qc.invalidateQueries({ queryKey: ['balances'] })
+  }
+}
+
+/** Insere todas as linhas de uma vez (uma única operação no banco). */
+export function useCreateTransactions() {
+  const invalidate = useInvalidateFinancials()
+  return useMutation({
+    mutationFn: async (rows: NewTransaction[]) =>
+      throwIfError(await supabase.from('transactions').insert(rows)),
+    onSuccess: invalidate,
+  })
+}
+
+/** Campos que podem ser propagados para os próximos lançamentos da série. */
+const SERIES_FIELDS = ['description', 'category_id', 'account_id', 'transfer_account_id', 'notes'] as const
+
+export function useUpdateTransaction() {
+  const invalidate = useInvalidateFinancials()
+  return useMutation({
+    mutationFn: async ({
+      original,
+      changes,
+      scope,
+    }: {
+      original: Transaction
+      changes: Partial<NewTransaction>
+      scope: SeriesScope
+    }) => {
+      // Sempre atualiza o próprio lançamento com tudo o que mudou
+      throwIfError(await supabase.from('transactions').update(changes).eq('id', original.id))
+
+      if (scope === 'future' && original.recurrence_group_id) {
+        const propagated: Partial<NewTransaction> = {}
+        for (const field of SERIES_FIELDS) {
+          if (field in changes) Object.assign(propagated, { [field]: changes[field] })
+        }
+        // Valor só se propaga em fixos. Em parcelados cada parcela tem o seu.
+        if (original.recurrence === 'fixed' && changes.amount_cents !== undefined) {
+          propagated.amount_cents = changes.amount_cents
+        }
+        if (Object.keys(propagated).length > 0) {
+          throwIfError(
+            await supabase
+              .from('transactions')
+              .update(propagated)
+              .eq('recurrence_group_id', original.recurrence_group_id)
+              .gt('date', original.date),
+          )
+        }
+      }
+    },
+    onSuccess: invalidate,
+  })
+}
+
+export function useSetPaid() {
+  const invalidate = useInvalidateFinancials()
+  return useMutation({
+    mutationFn: async ({ id, paid }: { id: string; paid: boolean }) =>
+      throwIfError(await supabase.from('transactions').update({ paid }).eq('id', id)),
+    onSuccess: invalidate,
+  })
+}
+
+export function useDeleteTransaction() {
+  const invalidate = useInvalidateFinancials()
+  return useMutation({
+    mutationFn: async ({ original, scope }: { original: Transaction; scope: SeriesScope }) => {
+      if (scope === 'future' && original.recurrence_group_id) {
+        throwIfError(
+          await supabase
+            .from('transactions')
+            .delete()
+            .eq('recurrence_group_id', original.recurrence_group_id)
+            .gte('date', original.date),
+        )
+      } else {
+        throwIfError(await supabase.from('transactions').delete().eq('id', original.id))
+      }
+    },
+    onSuccess: invalidate,
+  })
+}

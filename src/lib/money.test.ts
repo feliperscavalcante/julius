@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatCents, parseToCents, splitInstallments } from './money'
+import { centsToInput, formatCents, parseToCents, splitInstallments } from './money'
 
 describe('formatCents', () => {
   it('formata em reais', () => {
@@ -42,5 +42,13 @@ describe('splitInstallments', () => {
 
   it('rejeita parcelas inválidas', () => {
     expect(() => splitInstallments(100, 0)).toThrow()
+  })
+})
+
+describe('centsToInput', () => {
+  it('ida e volta sem perder centavos', () => {
+    for (const c of [0, 1, 99, 123456, -550, 100000000]) {
+      expect(parseToCents(centsToInput(c))).toBe(c)
+    }
   })
 })

@@ -1,29 +1,78 @@
-import { Outlet } from 'react-router-dom'
+import { NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../features/auth/AuthContext'
 import { Button } from './ui'
+
+const NAV_ITEMS = [
+  { to: '/', label: 'Início', icon: '🏠', end: true },
+  { to: '/lancamentos', label: 'Lançamentos', icon: '↕️', end: false },
+  { to: '/contas', label: 'Contas', icon: '🏦', end: false },
+  { to: '/categorias', label: 'Categorias', icon: '🏷️', end: false },
+]
 
 export default function AppLayout() {
   const { profile, signOut } = useAuth()
 
   return (
-    <div className="min-h-screen">
-      <header className="sticky top-0 z-10 border-b border-slate-200 bg-white/90 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4">
+    <div className="min-h-screen pb-20 sm:pb-0">
+      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur">
+        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-4 px-4">
           <div className="flex items-center gap-2">
             <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="h-8 w-8" />
             <span className="text-lg font-bold text-brand-700">Julius</span>
           </div>
+
+          <nav className="hidden gap-1 sm:flex" aria-label="Principal">
+            {NAV_ITEMS.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                className={({ isActive }) =>
+                  `rounded-lg px-3 py-2 text-sm font-medium transition ${
+                    isActive ? 'bg-brand-50 text-brand-700' : 'text-slate-600 hover:bg-slate-100'
+                  }`
+                }
+              >
+                {item.label}
+              </NavLink>
+            ))}
+          </nav>
+
           <div className="flex items-center gap-3">
-            {profile && <span className="hidden text-sm text-slate-600 sm:inline">{profile.display_name}</span>}
+            {profile && <span className="hidden text-sm text-slate-600 md:inline">{profile.display_name}</span>}
             <Button variant="secondary" className="h-9" onClick={() => void signOut()}>
               Sair
             </Button>
           </div>
         </div>
       </header>
+
       <main className="mx-auto max-w-5xl p-4">
         <Outlet />
       </main>
+
+      <nav
+        aria-label="Principal"
+        className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] sm:hidden"
+      >
+        {NAV_ITEMS.map((item) => (
+          <NavLink
+            key={item.to}
+            to={item.to}
+            end={item.end}
+            className={({ isActive }) =>
+              `flex h-16 flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${
+                isActive ? 'text-brand-700' : 'text-slate-500'
+              }`
+            }
+          >
+            <span aria-hidden="true" className="text-lg leading-none">
+              {item.icon}
+            </span>
+            {item.label}
+          </NavLink>
+        ))}
+      </nav>
     </div>
   )
 }

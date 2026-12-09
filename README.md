@@ -9,9 +9,9 @@ Controle de finanças pessoais com contas, cartões de crédito, faturas e dashb
 ### Fase 1 (em desenvolvimento)
 
 - [x] Login com e-mail e senha
-- [ ] Contas (corrente, poupança, carteira, investimento)
-- [ ] Categorias e subcategorias de receitas e despesas
-- [ ] Lançamentos únicos, fixos e parcelados
+- [x] Contas (corrente, poupança, carteira, investimento)
+- [x] Categorias e subcategorias de receitas e despesas
+- [x] Lançamentos únicos, fixos e parcelados
 - [ ] Cartões de crédito com fechamento, vencimento e faturas
 - [ ] Dashboard com resumo mensal e gráficos
 - [ ] Compartilhamento somente leitura entre usuários

@@ -58,3 +58,8 @@ export function splitInstallments(totalCents: number, count: number): number[] {
   const remainder = totalCents - base * count
   return Array.from({ length: count }, (_, i) => (i === 0 ? base + remainder : base))
 }
+
+/** 123456 -> "1.234,56" (para preencher campos de edição) */
+export function centsToInput(cents: number): string {
+  return (cents / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+}
