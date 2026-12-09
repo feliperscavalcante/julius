@@ -14,6 +14,7 @@ import CategoriesPage from './features/categories/CategoriesPage'
 import DashboardPage from './features/dashboard/DashboardPage'
 import { SettingsProvider } from './features/settings/SettingsProvider'
 import { DataOwnerProvider } from './features/sharing/DataOwnerProvider'
+import SharingPage from './features/sharing/SharingPage'
 import TransactionsPage from './features/transactions/TransactionsPage'
 
 const queryClient = new QueryClient({
@@ -42,6 +43,7 @@ function AuthGate() {
             <Route path="/cartoes/:id" element={<CardDetailPage />} />
             <Route path="/contas" element={<AccountsPage />} />
             <Route path="/categorias" element={<CategoriesPage />} />
+            <Route path="/compartilhamento" element={<SharingPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Routes>

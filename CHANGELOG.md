@@ -29,6 +29,9 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ### Adicionado
 
+- Tela de compartilhamento: compartilhar por e-mail (somente leitura), remover acesso, ver as finanças compartilhadas comigo e sair do compartilhamento.
+- Modo de visualização somente leitura, com faixa de aviso e botão para voltar às minhas finanças.
+- Alterar senha pelo menu de perfil.
 - Dashboard na tela inicial: saldo atual e previsto para o fim do mês, resumo do mês, vencimentos dos próximos 15 dias, faturas, despesas por categoria e gráfico de receitas e despesas dos últimos 6 meses (com tabela).
 
 - Estrutura inicial com Vite, React, TypeScript, Tailwind CSS e PWA.

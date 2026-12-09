@@ -14,7 +14,7 @@ Controle de finanças pessoais com contas, cartões de crédito, faturas e dashb
 - [x] Lançamentos únicos, fixos e parcelados
 - [x] Cartões de crédito com fechamento, vencimento e faturas
 - [x] Dashboard com resumo mensal e gráficos
-- [ ] Compartilhamento somente leitura entre usuários
+- [x] Compartilhamento somente leitura entre usuários
 - [ ] Instalação no celular (PWA)
 
 ### Próximas fases

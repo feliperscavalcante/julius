@@ -1,4 +1,5 @@
 import { X } from 'lucide-react'
+import { createPortal } from 'react-dom'
 import {
   useEffect,
   type ButtonHTMLAttributes,
@@ -197,7 +198,8 @@ export function Modal({
 
   if (!open) return null
 
-  return (
+  // Portal: o modal fica acima de tudo, mesmo quando aberto de dentro do cabeçalho
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
       <button aria-label="Fechar" className="absolute inset-0 bg-slate-900/40" onClick={onClose} />
       <div
@@ -221,7 +223,8 @@ export function Modal({
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
 
