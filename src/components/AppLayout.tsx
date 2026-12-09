@@ -6,6 +6,9 @@ import { useWeeklyAutoSnapshot } from '../features/backups/api'
 import { useSettings } from '../features/settings/SettingsContext'
 import { useDataOwner } from '../features/sharing/DataOwnerContext'
 import AppStatus from '../features/pwa/AppStatus'
+import { isStandalone } from '../features/pwa/install'
+import { useDoubleBackToExit } from '../lib/backButton'
+import { useFeedback } from './feedback/FeedbackContext'
 import type { TxMode } from '../features/transactions/modes'
 import { FabMenu } from '../features/transactions/NewTransactionMenu'
 import TransactionEditor from '../features/transactions/TransactionEditor'
@@ -32,6 +35,10 @@ export default function AppLayout() {
   const hasAccounts = (accounts.data ?? []).some((a) => !a.archived)
   // Cópia automática semanal (só dos meus dados, nunca ao ver os de outra pessoa)
   useWeeklyAutoSnapshot(!readOnly, (accounts.data ?? []).length > 0)
+
+  // App instalado: voltar na primeira tela pede um segundo "voltar" para fechar
+  const { toast } = useFeedback()
+  useDoubleBackToExit(isStandalone(), () => toast('Deslize de novo para sair do Julius'))
 
   // Atalho do ícone instalado ("Novo lançamento"): abre o formulário direto
   const [params, setParams] = useSearchParams()

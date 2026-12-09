@@ -1,6 +1,7 @@
 import { LogOut, Moon, Sun, X, Download } from 'lucide-react'
 import { useEffect } from 'react'
 import { createPortal } from 'react-dom'
+import { useBackToClose } from '../lib/backButton'
 import { NavLink, useLocation } from 'react-router-dom'
 import { useAuth } from '../features/auth/AuthContext'
 import { useSettings } from '../features/settings/SettingsContext'
@@ -65,6 +66,7 @@ export function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => 
   const { pathname } = useLocation()
   const dark = resolveDark(theme)
 
+  useBackToClose(open, onClose)
   // Fecha ao trocar de tela e com a tecla Esc; trava a rolagem do fundo
   useEffect(() => {
     onClose()

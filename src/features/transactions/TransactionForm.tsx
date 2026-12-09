@@ -20,6 +20,7 @@ import MoneyInput from '../../components/MoneyInput'
 import { CategorySheet, OptionSheet, type SourceOption } from '../../components/pickers'
 import { Alert, ColorDot, isTopDialog, SegmentedControl, Toggle } from '../../components/ui'
 import { addDays, addMonths, formatMonth, formatShortDate, todayIso } from '../../lib/dates'
+import { useBackToClose } from '../../lib/backButton'
 import { dbErrorMessage } from '../../lib/dbErrors'
 import { formatCents } from '../../lib/money'
 import type { NewTransaction, RecurrenceType, Transaction } from '../../types/database'
@@ -688,6 +689,8 @@ function FormSheet({
   children: ReactNode
 }) {
   const ref = useRef<HTMLDivElement>(null)
+  // Voltar (gesto do celular) fecha o formulário em vez de sair do app
+  useBackToClose(true, onClose)
   useEffect(() => {
     // Esc fecha só a janela de cima (ex.: a lista de categorias aberta sobre o formulário)
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && isTopDialog(ref.current) && onClose()

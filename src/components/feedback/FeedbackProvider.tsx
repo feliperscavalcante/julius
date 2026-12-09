@@ -1,5 +1,6 @@
 import { X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useBackToClose } from '../../lib/backButton'
 import {
   FeedbackContext,
   type ConfirmOptions,
@@ -100,6 +101,7 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
 function ConfirmDialog({ options, onResult }: { options: ConfirmOptions; onResult: (r: ConfirmResult) => void }) {
   const [choice, setChoice] = useState(options.choices?.[0]?.value ?? '')
   const confirmRef = useRef<HTMLButtonElement>(null)
+  useBackToClose(true, () => onResult(false))
 
   useEffect(() => {
     confirmRef.current?.focus()

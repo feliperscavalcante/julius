@@ -8,6 +8,7 @@ import {
   type ReactNode,
   type SelectHTMLAttributes,
 } from 'react'
+import { useBackToClose } from '../lib/backButton'
 
 type ButtonVariant = 'primary' | 'secondary' | 'ghost'
 
@@ -200,6 +201,7 @@ export function Modal({
   footer?: ReactNode
 }) {
   const ref = useRef<HTMLDivElement>(null)
+  useBackToClose(open, onClose)
   useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && isTopDialog(ref.current) && onClose()

@@ -2,6 +2,7 @@ import { ArrowLeftRight, CreditCard, Minus, Plus } from 'lucide-react'
 import { useEffect, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Modal } from '../../components/ui'
+import { useBackToClose } from '../../lib/backButton'
 import type { TxMode } from './modes'
 
 interface Choice {
@@ -54,6 +55,7 @@ export function FabMenu({
   onPick: (mode: TxMode) => void
   onClose: () => void
 }) {
+  useBackToClose(open, onClose)
   useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()

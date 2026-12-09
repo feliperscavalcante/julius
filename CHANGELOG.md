@@ -7,6 +7,7 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ### Corrigido
 
+- Gesto de voltar do celular fechava o app com um formulário ou menu aberto: agora fecha só a janela de cima. No app instalado, sair pela primeira tela pede um segundo "voltar".
 - Tabela oculta do gráfico do resumo deixava a página mais larga que a tela do celular.
 - Botões de excluir e principais legíveis ao passar o mouse no modo escuro.
 - Erro de permissão ao salvar: projetos novos do Supabase exigem GRANT explícito nas tabelas (migração 5). Os testes locais agora simulam esse comportamento.
