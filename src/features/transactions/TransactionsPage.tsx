@@ -10,6 +10,7 @@ import { useAccounts } from '../accounts/api'
 import { useCards } from '../cards/api'
 import { useCategories } from '../categories/api'
 import { useMonthTransactions, useSearchTransactions, useSetPaid } from './api'
+import { useWhereLabel } from './useWhereLabel'
 import {
   activeFilterCount,
   EMPTY_FILTERS,
@@ -46,21 +47,9 @@ export default function TransactionsPage() {
   const categories = useCategories()
   const setPaid = useSetPaid()
 
-  const accountName = useMemo(() => new Map((accounts.data ?? []).map((a) => [a.id, a.name])), [accounts.data])
-  const cardById = useMemo(() => new Map((cards.data ?? []).map((c) => [c.id, c])), [cards.data])
   const categoryById = useMemo(() => new Map((categories.data ?? []).map((c) => [c.id, c])), [categories.data])
 
-  function whereLabel(t: Transaction): string {
-    const acc = (id: string | null) => accountName.get(id ?? '') ?? '?'
-    if (t.kind === 'transfer') return `${acc(t.account_id)} → ${acc(t.transfer_account_id)}`
-    if (t.kind === 'card_payment')
-      return `${acc(t.account_id)} → 💳 ${cardById.get(t.credit_card_id ?? '')?.name ?? '?'}`
-    if (t.credit_card_id) {
-      const name = cardById.get(t.credit_card_id)?.name ?? '?'
-      return `💳 ${name}${t.invoice_month ? ` · fatura ${formatMonth(t.invoice_month).toLowerCase()}` : ''}`
-    }
-    return acc(t.account_id)
-  }
+  const whereLabel = useWhereLabel()
 
   const rows = useMemo(
     () => filterTransactions(transactions.data ?? [], filters, categories.data ?? []),

@@ -1,6 +1,7 @@
 import {
   ArrowLeftRight,
   BarChart3,
+  CalendarDays,
   CreditCard,
   History,
   House,
@@ -43,6 +44,7 @@ export const NAV_SECTIONS: NavSection[] = [
     items: [
       { to: '/orcamentos', label: 'Orçamentos', Icon: PiggyBank },
       { to: '/objetivos', label: 'Objetivos', Icon: Target },
+      { to: '/calendario', label: 'Calendário', Icon: CalendarDays },
     ],
   },
   {

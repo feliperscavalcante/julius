@@ -8,6 +8,10 @@ const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' 
 
 /** Quando true, os valores exibidos viram "R$ •••••" (preferência "Ocultar valores"). */
 let moneyHidden = false
+export function isMoneyHidden(): boolean {
+  return moneyHidden
+}
+
 export function setMoneyHidden(hidden: boolean) {
   moneyHidden = hidden
 }
