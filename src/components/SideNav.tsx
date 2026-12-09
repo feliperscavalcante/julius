@@ -1,4 +1,4 @@
-import { LogOut, Moon, Sun, X } from 'lucide-react'
+import { LogOut, Moon, Sun, X, Download } from 'lucide-react'
 import { useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { NavLink, useLocation } from 'react-router-dom'
@@ -6,6 +6,7 @@ import { useAuth } from '../features/auth/AuthContext'
 import { useSettings } from '../features/settings/SettingsContext'
 import { resolveDark } from '../features/settings/theme'
 import { useDataOwner } from '../features/sharing/DataOwnerContext'
+import { useInstall } from '../features/pwa/install'
 import { NAV_SECTIONS } from './navigation'
 
 /** Lista de navegação, usada no menu lateral do celular e na barra fixa do computador. */
@@ -60,6 +61,7 @@ export function DesktopSideNav() {
 export function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { profile, user, signOut } = useAuth()
   const { theme, setTheme } = useSettings()
+  const { state: installState, install } = useInstall()
   const { pathname } = useLocation()
   const dark = resolveDark(theme)
 
@@ -119,6 +121,15 @@ export function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => 
         </div>
 
         <div className="flex flex-col gap-0.5 border-t border-slate-100 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          {installState === 'available' && (
+            <button
+              onClick={() => void install()}
+              className="flex h-11 items-center gap-3 rounded-full px-3 text-sm font-medium text-brand-700 hover:bg-slate-100"
+            >
+              <Download aria-hidden="true" size={20} />
+              Instalar aplicativo
+            </button>
+          )}
           <button
             onClick={() => void setTheme(dark ? 'light' : 'dark')}
             className="flex h-11 items-center gap-3 rounded-full px-3 text-sm font-medium text-slate-700 hover:bg-slate-100"

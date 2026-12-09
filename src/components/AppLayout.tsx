@@ -1,10 +1,11 @@
 import { Eye, EyeOff, Menu, Plus } from 'lucide-react'
-import { Suspense, useCallback, useState } from 'react'
-import { Outlet } from 'react-router-dom'
+import { Suspense, useCallback, useEffect, useState } from 'react'
+import { Outlet, useSearchParams } from 'react-router-dom'
 import { useAccounts } from '../features/accounts/api'
 import { useWeeklyAutoSnapshot } from '../features/backups/api'
 import { useSettings } from '../features/settings/SettingsContext'
 import { useDataOwner } from '../features/sharing/DataOwnerContext'
+import AppStatus from '../features/pwa/AppStatus'
 import TransactionEditor from '../features/transactions/TransactionEditor'
 import { todayIso } from '../lib/dates'
 import { usePrefetchCoreData } from '../lib/usePrefetchCoreData'
@@ -24,6 +25,15 @@ export default function AppLayout() {
   const hasAccounts = (accounts.data ?? []).some((a) => !a.archived)
   // Cópia automática semanal (só dos meus dados, nunca ao ver os de outra pessoa)
   useWeeklyAutoSnapshot(!readOnly, (accounts.data ?? []).length > 0)
+
+  // Atalho do ícone instalado ("Novo lançamento"): abre o formulário direto
+  const [params, setParams] = useSearchParams()
+  const wantsNew = params.get('novo') === '1'
+  useEffect(() => {
+    if (!wantsNew || accounts.isLoading) return
+    setParams({}, { replace: true })
+    if (!readOnly && hasAccounts) setCreating(true)
+  }, [wantsNew, accounts.isLoading, readOnly, hasAccounts, setParams])
 
   return (
     <div className="min-h-screen">
@@ -98,6 +108,7 @@ export default function AppLayout() {
         </button>
       )}
 
+      <AppStatus />
       {creating && <TransactionEditor transaction={null} defaultDate={todayIso()} onClose={() => setCreating(false)} />}
     </div>
   )

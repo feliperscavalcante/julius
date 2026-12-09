@@ -1,5 +1,6 @@
 import { Check, Monitor, Moon, Sun } from 'lucide-react'
 import { Card, PageHeader, Toggle } from '../../components/ui'
+import InstallCard from '../pwa/InstallCard'
 import { useSettings } from './SettingsContext'
 import { ACCENTS, type ThemePreference } from './theme'
 
@@ -79,6 +80,7 @@ export default function PreferencesPage() {
         />
         <p className="mt-1 text-xs text-slate-500">Também dá para alternar pelo ícone de olho no topo da tela.</p>
       </Card>
+      <InstallCard />
     </section>
   )
 }
