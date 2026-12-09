@@ -1,3 +1,4 @@
+import { X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import {
   FeedbackContext,
@@ -77,7 +78,7 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
               className="shrink-0 opacity-70 hover:opacity-100"
               onClick={() => dismiss(t.id)}
             >
-              ✕
+              <X aria-hidden="true" size={20} />
             </button>
           </div>
         ))}

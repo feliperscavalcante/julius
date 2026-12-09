@@ -1,3 +1,4 @@
+import { Plus, Search, SlidersHorizontal } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Alert, Button, Card, EmptyState, ListSkeleton, PageHeader, SelectField } from '../../components/ui'
@@ -100,12 +101,11 @@ export default function TransactionsPage() {
       {/* Busca e filtros */}
       <div className="mb-3 flex gap-2">
         <div className="relative flex-1">
-          <span
-            className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-slate-400"
+          <Search
             aria-hidden="true"
-          >
-            🔍
-          </span>
+            size={18}
+            className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-slate-400"
+          />
           <input
             type="search"
             aria-label="Buscar lançamentos pela descrição"
@@ -121,6 +121,7 @@ export default function TransactionsPage() {
           onClick={() => setShowFilters((v) => !v)}
           className={filterCount ? 'ring-2 ring-brand-600' : ''}
         >
+          <SlidersHorizontal aria-hidden="true" size={16} className="mr-1.5" />
           Filtros{filterCount ? ` (${filterCount})` : ''}
         </Button>
       </div>
@@ -284,9 +285,9 @@ export default function TransactionsPage() {
         <button
           onClick={() => setEditing('new')}
           aria-label="Novo lançamento"
-          className="fixed right-4 bottom-20 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-brand-700 text-3xl text-white shadow-lg sm:hidden"
+          className="fixed right-4 bottom-20 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-brand-700 text-white shadow-lg sm:hidden"
         >
-          +
+          <Plus aria-hidden="true" size={28} />
         </button>
       )}
 

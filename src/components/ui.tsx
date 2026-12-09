@@ -1,3 +1,4 @@
+import { X } from 'lucide-react'
 import {
   useEffect,
   type ButtonHTMLAttributes,
@@ -208,7 +209,7 @@ export function Modal({
         <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
           <h2 className="text-lg font-semibold">{title}</h2>
           <button onClick={onClose} className="rounded-lg p-1 text-slate-500 hover:bg-slate-100" aria-label="Fechar">
-            ✕
+            <X aria-hidden="true" size={20} />
           </button>
         </div>
         <div className={`overflow-y-auto px-5 py-4 ${footer ? '' : 'pb-[max(1rem,env(safe-area-inset-bottom))]'}`}>

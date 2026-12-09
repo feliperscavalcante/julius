@@ -1,14 +1,15 @@
+import { ArrowLeftRight, CreditCard, House, Landmark, Tags, type LucideIcon } from 'lucide-react'
 import { NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../features/auth/AuthContext'
 import { usePrefetchCoreData } from '../lib/usePrefetchCoreData'
 import { Button } from './ui'
 
-const NAV_ITEMS = [
-  { to: '/', label: 'Início', icon: '🏠', end: true },
-  { to: '/lancamentos', label: 'Lançamentos', icon: '↕️', end: false },
-  { to: '/cartoes', label: 'Cartões', icon: '💳', end: false },
-  { to: '/contas', label: 'Contas', icon: '🏦', end: false },
-  { to: '/categorias', label: 'Categorias', icon: '🏷️', end: false },
+const NAV_ITEMS: { to: string; label: string; Icon: LucideIcon; end: boolean }[] = [
+  { to: '/', label: 'Início', Icon: House, end: true },
+  { to: '/lancamentos', label: 'Lançamentos', Icon: ArrowLeftRight, end: false },
+  { to: '/cartoes', label: 'Cartões', Icon: CreditCard, end: false },
+  { to: '/contas', label: 'Contas', Icon: Landmark, end: false },
+  { to: '/categorias', label: 'Categorias', Icon: Tags, end: false },
 ]
 
 export default function AppLayout() {
@@ -69,10 +70,16 @@ export default function AppLayout() {
               }`
             }
           >
-            <span aria-hidden="true" className="text-lg leading-none">
-              {item.icon}
-            </span>
-            {item.label}
+            {({ isActive }) => (
+              <>
+                <span
+                  className={`flex h-7 w-12 items-center justify-center rounded-full transition ${isActive ? 'bg-brand-100' : ''}`}
+                >
+                  <item.Icon aria-hidden="true" size={20} strokeWidth={isActive ? 2.4 : 2} />
+                </span>
+                {item.label}
+              </>
+            )}
           </NavLink>
         ))}
       </nav>
