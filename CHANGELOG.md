@@ -11,3 +11,4 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 - Utilitários de valores em centavos (formatação, leitura e divisão em parcelas) com testes.
 - Schema do banco: perfis, contas, categorias, cartões de crédito, lançamentos, objetivos, preferências e pontos de restauração.
 - Políticas RLS e compartilhamento somente leitura entre usuários, com testes em Postgres local.
+- Login, cadastro, recuperação de senha e saída, com mensagens em português.

@@ -16,5 +16,10 @@ export const supabase = createClient(url, key, {
     persistSession: true,
     autoRefreshToken: true,
     detectSessionInUrl: true,
+    // PKCE devolve "?code=" na URL, o que convive bem com o HashRouter (#/rota).
+    flowType: 'pkce',
   },
 })
+
+/** URL pública do app, usada nos links enviados por e-mail. */
+export const appUrl = new URL(import.meta.env.BASE_URL, window.location.origin).toString()
