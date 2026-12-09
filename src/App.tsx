@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { lazy } from 'react'
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
 import AppLayout from './components/AppLayout'
 import { FeedbackProvider } from './components/feedback/FeedbackProvider'
@@ -10,15 +11,17 @@ import { useAuth } from './features/auth/AuthContext'
 import { AuthProvider } from './features/auth/AuthProvider'
 import LoginPage from './features/auth/LoginPage'
 import UpdatePasswordPage from './features/auth/UpdatePasswordPage'
-import CategoriesPage from './features/categories/CategoriesPage'
 import DashboardPage from './features/dashboard/DashboardPage'
-import GoalsPage from './features/goals/GoalsPage'
-import MorePage from './pages/MorePage'
-import ReportsPage from './features/reports/ReportsPage'
 import { SettingsProvider } from './features/settings/SettingsProvider'
 import { DataOwnerProvider } from './features/sharing/DataOwnerProvider'
-import SharingPage from './features/sharing/SharingPage'
 import TransactionsPage from './features/transactions/TransactionsPage'
+
+// Telas menos usadas são baixadas só quando abertas, deixando a abertura do app mais leve
+const CategoriesPage = lazy(() => import('./features/categories/CategoriesPage'))
+const GoalsPage = lazy(() => import('./features/goals/GoalsPage'))
+const MorePage = lazy(() => import('./pages/MorePage'))
+const ReportsPage = lazy(() => import('./features/reports/ReportsPage'))
+const SharingPage = lazy(() => import('./features/sharing/SharingPage'))
 
 const queryClient = new QueryClient({
   defaultOptions: {

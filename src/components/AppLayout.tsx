@@ -1,10 +1,12 @@
 import { ArrowLeftRight, CreditCard, Ellipsis, Eye, EyeOff, House, Landmark, type LucideIcon } from 'lucide-react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
-import { MORE_ITEMS } from '../pages/MorePage'
+import { MORE_ITEMS } from './moreItems'
 import { usePrefetchCoreData } from '../lib/usePrefetchCoreData'
 import { useSettings } from '../features/settings/SettingsContext'
 import { useDataOwner } from '../features/sharing/DataOwnerContext'
 import ProfileMenu from './ProfileMenu'
+import { ListSkeleton } from './ui'
+import { Suspense } from 'react'
 
 const NAV_ITEMS: { to: string; label: string; Icon: LucideIcon; end: boolean }[] = [
   { to: '/', label: 'Início', Icon: House, end: true },
@@ -83,7 +85,9 @@ export default function AppLayout() {
 
       <main className="mx-auto max-w-5xl p-4 print:max-w-none print:p-0">
         {/* A chave refaz a tela ao trocar de pessoa ou ao ocultar/mostrar valores */}
-        <Outlet key={`${ownerId}-${hideValues ? 'ocultos' : 'visiveis'}`} />
+        <Suspense fallback={<ListSkeleton rows={3} />}>
+          <Outlet key={`${ownerId}-${hideValues ? 'ocultos' : 'visiveis'}`} />
+        </Suspense>
       </main>
 
       <nav
