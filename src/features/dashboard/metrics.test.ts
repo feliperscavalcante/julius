@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import type { Category, Transaction } from '../../types/database'
-import { expensesByCategory, monthlyTotals, projectedBalance } from './metrics'
+import {
+  cardLimitTotals,
+  expensesByCategory,
+  expensesByRecurrence,
+  futureInstallments,
+  monthlyTotals,
+  projectedBalance,
+} from './metrics'
 
 function tx(partial: Partial<Transaction>): Transaction {
   return {
@@ -116,5 +123,54 @@ describe('projectedBalance', () => {
       30000,
     )
     expect(value).toBe(100000 + 50000 - 20000 - 30000)
+  })
+})
+
+describe('expensesByRecurrence', () => {
+  it('separa fixas, parceladas e avulsas só do mês', () => {
+    const rows = [
+      tx({ recurrence: 'fixed', amount_cents: 100 }),
+      tx({ recurrence: 'installment', amount_cents: 200 }),
+      tx({ amount_cents: 300 }),
+      tx({ kind: 'income', amount_cents: 999 }),
+      tx({ date: '2027-01-01', amount_cents: 999 }),
+    ]
+    expect(expensesByRecurrence(rows, '2026-12-01')).toEqual({
+      fixed_cents: 100,
+      installment_cents: 200,
+      single_cents: 300,
+    })
+  })
+})
+
+describe('futureInstallments', () => {
+  it('soma parcelas depois do mês e acha a última', () => {
+    const rows = [
+      tx({ recurrence: 'installment', recurrence_group_id: 'g1', date: '2026-12-10' }),
+      tx({ recurrence: 'installment', recurrence_group_id: 'g1', date: '2027-01-10' }),
+      tx({ recurrence: 'installment', recurrence_group_id: 'g1', date: '2027-02-10' }),
+      tx({ recurrence: 'installment', recurrence_group_id: 'g2', date: '2027-04-03', amount_cents: 500 }),
+      tx({ recurrence: 'fixed', date: '2027-01-10' }),
+    ]
+    expect(futureInstallments(rows, '2026-12-01')).toEqual({
+      total_cents: 2500,
+      purchases: 2,
+      last_month: '2027-04-01',
+    })
+  })
+  it('sem parcelas futuras', () => {
+    expect(futureInstallments([], '2026-12-01')).toEqual({ total_cents: 0, purchases: 0, last_month: null })
+  })
+})
+
+describe('cardLimitTotals', () => {
+  it('ignora cartões sem limite e uso negativo', () => {
+    expect(
+      cardLimitTotals([
+        { limit_cents: 1000, used_cents: 400 },
+        { limit_cents: 0, used_cents: 50 },
+        { limit_cents: 500, used_cents: -20 },
+      ]),
+    ).toEqual({ limit_cents: 1500, used_cents: 400, available_cents: 1100 })
   })
 })

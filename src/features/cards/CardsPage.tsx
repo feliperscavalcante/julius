@@ -32,6 +32,7 @@ import {
 } from './api'
 import { invoiceDueDate, invoiceStatus, relevantInvoiceMonth } from './invoice'
 import { StatusBadge } from './StatusBadge'
+import { cardLimitTotals } from '../dashboard/metrics'
 import { useDataOwner } from '../sharing/DataOwnerContext'
 
 export default function CardsPage() {
@@ -45,6 +46,9 @@ export default function CardsPage() {
   const today = todayIso()
   const byKey = new Map((invoices.data ?? []).map((i) => [invoiceKey(i.credit_card_id, i.invoice_month), i]))
   const active = (cards.data ?? []).filter((c) => !c.archived)
+  const limits = cardLimitTotals(
+    active.map((c) => ({ limit_cents: c.limit_cents, used_cents: usedLimit(c.id, invoices.data ?? []) })),
+  )
   const archived = (cards.data ?? []).filter((c) => c.archived)
 
   return (
@@ -66,6 +70,26 @@ export default function CardsPage() {
         />
       ) : (
         <div className="grid gap-3 sm:grid-cols-2">
+          {limits.limit_cents > 0 && active.length > 1 && (
+            <Card className="p-4 sm:col-span-2">
+              <dl className="grid grid-cols-3 gap-3">
+                <div className="min-w-0">
+                  <dt className="text-xs text-slate-500">Limite total</dt>
+                  <dd className="truncate text-sm font-bold tabular-nums">{formatCents(limits.limit_cents)}</dd>
+                </div>
+                <div className="min-w-0">
+                  <dt className="text-xs text-slate-500">Usado</dt>
+                  <dd className="truncate text-sm font-bold tabular-nums">{formatCents(limits.used_cents)}</dd>
+                </div>
+                <div className="min-w-0">
+                  <dt className="text-xs text-slate-500">Disponível</dt>
+                  <dd className="truncate text-sm font-bold text-emerald-600 tabular-nums">
+                    {formatCents(limits.available_cents)}
+                  </dd>
+                </div>
+              </dl>
+            </Card>
+          )}
           {[...active, ...(showArchived ? archived : [])].map((card) => {
             const totalsOf = (m: string) => summarizeInvoice(byKey.get(invoiceKey(card.id, m)))
             const month = relevantInvoiceMonth(card, today, totalsOf)

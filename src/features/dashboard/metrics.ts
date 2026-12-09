@@ -89,3 +89,58 @@ export function projectedBalance(
   }
   return currentBalance + delta - invoicesDueRemaining
 }
+
+export interface RecurrenceSplit {
+  fixed_cents: number
+  installment_cents: number
+  single_cents: number
+}
+
+/** Despesas do mês separadas em fixas, parceladas e avulsas. */
+export function expensesByRecurrence(transactions: Transaction[], month: string): RecurrenceSplit {
+  const from = firstDayOfMonth(month)
+  const to = lastDayOfMonth(month)
+  const split: RecurrenceSplit = { fixed_cents: 0, installment_cents: 0, single_cents: 0 }
+  for (const t of transactions) {
+    if (!isExpense(t) || t.date < from || t.date > to) continue
+    if (t.recurrence === 'fixed') split.fixed_cents += t.amount_cents
+    else if (t.recurrence === 'installment') split.installment_cents += t.amount_cents
+    else split.single_cents += t.amount_cents
+  }
+  return split
+}
+
+export interface FutureInstallments {
+  total_cents: number
+  /** Quantidade de compras parceladas que ainda têm parcelas depois do mês */
+  purchases: number
+  /** Mês da última parcela (1º dia), ou null se não houver */
+  last_month: string | null
+}
+
+/** Parcelas de despesas que caem depois do mês exibido (compromissos já assumidos). */
+export function futureInstallments(transactions: Transaction[], month: string): FutureInstallments {
+  const after = lastDayOfMonth(month)
+  const rows = transactions.filter((t) => isExpense(t) && t.recurrence === 'installment' && t.date > after)
+  const groups = new Set(rows.map((t) => t.recurrence_group_id ?? t.id))
+  const last = rows.reduce<string | null>((m, t) => (m === null || t.date > m ? t.date : m), null)
+  return {
+    total_cents: rows.reduce((s, t) => s + t.amount_cents, 0),
+    purchases: groups.size,
+    last_month: last ? firstDayOfMonth(last) : null,
+  }
+}
+
+export interface CardLimitTotals {
+  limit_cents: number
+  used_cents: number
+  available_cents: number
+}
+
+/** Soma dos limites dos cartões ativos com limite informado. */
+export function cardLimitTotals(cards: { limit_cents: number; used_cents: number }[]): CardLimitTotals {
+  const withLimit = cards.filter((c) => c.limit_cents > 0)
+  const limit = withLimit.reduce((s, c) => s + c.limit_cents, 0)
+  const used = withLimit.reduce((s, c) => s + Math.max(0, c.used_cents), 0)
+  return { limit_cents: limit, used_cents: used, available_cents: limit - used }
+}
