@@ -8,8 +8,9 @@ import type { NewTransaction, RecurrenceType, Transaction } from '../../types/da
 import { useAccounts } from '../accounts/api'
 import { useCards } from '../cards/api'
 import { invoiceMonthFor } from '../cards/invoice'
-import { categoryLabel, useCategories } from '../categories/api'
+import { useCategories } from '../categories/api'
 import { useFeedback } from '../../components/feedback/FeedbackContext'
+import { CategoryPicker, ChipPicker, type SourceOption } from '../../components/pickers'
 import {
   useCreateTransactions,
   useDeleteTransaction,
@@ -98,10 +99,16 @@ export default function TransactionForm({ transaction, defaultDate, defaultCardI
     : []
 
   const inSeries = !!transaction?.recurrence_group_id
-  const categoryOptions = (categories.data ?? [])
-    .filter((c) => c.kind === kind && (!c.archived || c.id === transaction?.category_id))
-    .map((c) => ({ id: c.id, label: categoryLabel(c, categories.data ?? []) }))
-    .sort((a, b) => a.label.localeCompare(b.label, 'pt-BR'))
+  const pickerCategories = (categories.data ?? []).filter(
+    (c) => c.kind === kind && (!c.archived || c.id === transaction?.category_id),
+  )
+
+  const sourceOptions: SourceOption[] = [
+    ...activeAccounts.map((a) => ({ value: `acc:${a.id}`, label: a.name, icon: '🏦', color: a.color })),
+    ...(kind === 'transfer'
+      ? []
+      : activeCards.map((c) => ({ value: `card:${c.id}`, label: c.name, icon: '💳', color: c.color }))),
+  ]
 
   const cents = amount
   const installmentCount = Number(installments)
@@ -252,34 +259,14 @@ export default function TransactionForm({ transaction, defaultDate, defaultCardI
           onChange={(e) => changeDate(e.target.value)}
         />
 
-        <SelectField
-          id="tx-source"
+        <ChipPicker
           label={kind === 'transfer' ? 'De (conta de origem)' : kind === 'income' ? 'Recebido em' : 'Pago com'}
-          required
-          disabled={lockSource}
+          options={sourceOptions}
           value={source}
-          onChange={(e) => changeSource(e.target.value)}
-        >
-          <option value="" disabled>
-            Escolha
-          </option>
-          <optgroup label="Contas">
-            {activeAccounts.map((a) => (
-              <option key={a.id} value={`acc:${a.id}`}>
-                {a.name}
-              </option>
-            ))}
-          </optgroup>
-          {kind !== 'transfer' && activeCards.length > 0 && (
-            <optgroup label="Cartões de crédito">
-              {activeCards.map((c) => (
-                <option key={c.id} value={`card:${c.id}`}>
-                  💳 {c.name}
-                </option>
-              ))}
-            </optgroup>
-          )}
-        </SelectField>
+          onChange={changeSource}
+          disabled={lockSource}
+          hint={lockSource ? 'Em lançamentos de uma série, a conta ou o cartão não pode ser trocado.' : undefined}
+        />
 
         {card && invoiceMonth && (
           <SelectField
@@ -298,38 +285,16 @@ export default function TransactionForm({ transaction, defaultDate, defaultCardI
         )}
 
         {kind === 'transfer' ? (
-          <SelectField
-            id="tx-to-account"
+          <ChipPicker
             label="Para (conta de destino)"
-            required
+            options={sourceOptions
+              .filter((o) => o.value.startsWith('acc:') && o.value !== source)
+              .map((o) => ({ ...o, value: o.value.slice(4) }))}
             value={toAccountId}
-            onChange={(e) => setToAccountId(e.target.value)}
-          >
-            <option value="" disabled>
-              Escolha
-            </option>
-            {activeAccounts
-              .filter((a) => a.id !== sourceId)
-              .map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.name}
-                </option>
-              ))}
-          </SelectField>
+            onChange={setToAccountId}
+          />
         ) : (
-          <SelectField
-            id="tx-category"
-            label="Categoria"
-            value={categoryId}
-            onChange={(e) => setCategoryId(e.target.value)}
-          >
-            <option value="">Sem categoria</option>
-            {categoryOptions.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.label}
-              </option>
-            ))}
-          </SelectField>
+          <CategoryPicker label="Categoria" categories={pickerCategories} value={categoryId} onChange={setCategoryId} />
         )}
 
         {!card && (

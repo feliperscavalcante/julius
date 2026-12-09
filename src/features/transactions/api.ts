@@ -131,7 +131,7 @@ export function useDeleteTransaction() {
               .eq('recurrence_group_id', original.recurrence_group_id)
               .gte('date', original.date)
           : supabase.from('transactions').delete().eq('id', original.id)
-      return throwIfError(await query.select()) as Transaction[]
+      return (throwIfError(await query.select()) ?? []) as Transaction[]
     },
     onSuccess: invalidate,
   })
