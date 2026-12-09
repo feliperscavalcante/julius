@@ -8,10 +8,13 @@ import { formatCents } from '../../lib/money'
 import type { Transaction } from '../../types/database'
 import { useAccounts } from '../accounts/api'
 import { useCards } from '../cards/api'
-import { useCategories } from '../categories/api'
+import { categoryLabel, useCategories } from '../categories/api'
 import { useMonthTransactions, useSearchTransactions } from './api'
 import { useTogglePaid } from './useTogglePaid'
 import { useWhereLabel } from './useWhereLabel'
+import type { TxMode } from './modes'
+import { TypeChooser } from './NewTransactionMenu'
+import { useUnpaidTransactions } from '../reports/api'
 import {
   activeFilterCount,
   EMPTY_FILTERS,
@@ -33,7 +36,8 @@ const KIND_OPTIONS: { value: KindFilter; label: string }[] = [
 export default function TransactionsPage() {
   const { readOnly } = useDataOwner()
   const [month, setMonth] = useState(() => firstDayOfMonth(todayIso()))
-  const [editing, setEditing] = useState<Transaction | 'new' | null>(null)
+  const [editing, setEditing] = useState<Transaction | TxMode | null>(null)
+  const [choosing, setChoosing] = useState(false)
   const [search, setSearch] = useState('')
   const [filters, setFilters] = useState<TransactionFilters>(EMPTY_FILTERS)
   const [showFilters, setShowFilters] = useState(false)
@@ -51,6 +55,24 @@ export default function TransactionsPage() {
   const categoryById = useMemo(() => new Map((categories.data ?? []).map((c) => [c.id, c])), [categories.data])
 
   const whereLabel = useWhereLabel()
+  const allCategories = useMemo(() => categories.data ?? [], [categories.data])
+  const categoryNameOf = (t: Transaction) => {
+    const c = t.category_id ? categoryById.get(t.category_id) : undefined
+    return c ? categoryLabel(c, allCategories) : undefined
+  }
+
+  // Vencidas de meses anteriores: aparecem no topo do mês atual para não sumirem
+  const unpaid = useUnpaidTransactions()
+  const isCurrentMonth = month === firstDayOfMonth(todayIso())
+  const overdue = useMemo(
+    () =>
+      (unpaid.data ?? [])
+        .filter((t) => !t.credit_card_id && t.kind !== 'card_payment' && t.date < month)
+        .sort((a, b) => a.date.localeCompare(b.date)),
+    [unpaid.data, month],
+  )
+  const showOverdue = isCurrentMonth && !searching && overdue.length > 0
+  const overdueTotal = overdue.filter((t) => t.kind === 'expense').reduce((s, t) => s + t.amount_cents, 0)
 
   const rows = useMemo(
     () => filterTransactions(transactions.data ?? [], filters, categories.data ?? []),
@@ -200,6 +222,30 @@ export default function TransactionsPage() {
         />
       </div>
 
+      {showOverdue && (
+        <div className="mb-4">
+          <h2 className="mb-1 flex items-baseline justify-between gap-2 px-1 text-xs font-semibold tracking-wide text-red-600 uppercase">
+            <span>Vencidas de meses anteriores ({overdue.length})</span>
+            {overdueTotal > 0 && <span className="tabular-nums normal-case">{formatCents(overdueTotal)}</span>}
+          </h2>
+          <Card className="ring-red-200">
+            <ul className="divide-y divide-slate-100">
+              {overdue.map((t) => (
+                <TransactionRow
+                  key={t.id}
+                  transaction={t}
+                  category={t.category_id ? categoryById.get(t.category_id) : undefined}
+                  categoryName={categoryNameOf(t)}
+                  where={whereLabel(t)}
+                  onClick={() => !readOnly && setEditing(t)}
+                  onTogglePaid={readOnly ? undefined : () => togglePaid.toggle(t)}
+                />
+              ))}
+            </ul>
+          </Card>
+        </div>
+      )}
+
       {!accounts.isLoading && !hasAccounts ? (
         <EmptyState
           title="Cadastre uma conta primeiro"
@@ -234,7 +280,7 @@ export default function TransactionsPage() {
         ) : (
           <EmptyState
             title="Nenhum lançamento neste mês"
-            action={!readOnly && <Button onClick={() => setEditing('new')}>Adicionar lançamento</Button>}
+            action={!readOnly && <Button onClick={() => setChoosing(true)}>Adicionar lançamento</Button>}
           />
         )
       ) : (
@@ -252,6 +298,7 @@ export default function TransactionsPage() {
                       key={t.id}
                       transaction={t}
                       category={t.category_id ? categoryById.get(t.category_id) : undefined}
+                      categoryName={categoryNameOf(t)}
                       where={whereLabel(t)}
                       onClick={() => !readOnly && setEditing(t)}
                       onTogglePaid={readOnly || t.credit_card_id ? undefined : () => togglePaid.toggle(t)}
@@ -266,9 +313,18 @@ export default function TransactionsPage() {
 
       {editing && (
         <TransactionEditor
-          transaction={editing === 'new' ? null : editing}
+          transaction={typeof editing === 'string' ? null : editing}
+          defaultMode={typeof editing === 'string' ? editing : undefined}
           defaultDate={month === firstDayOfMonth(todayIso()) ? todayIso() : month}
           onClose={() => setEditing(null)}
+        />
+      )}
+      {choosing && (
+        <TypeChooser
+          title="Novo lançamento"
+          hasCards={(cards.data ?? []).some((c) => !c.archived)}
+          onPick={setEditing}
+          onClose={() => setChoosing(false)}
         />
       )}
       {togglePaid.dialog}

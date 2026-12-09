@@ -1,17 +1,20 @@
 import type { Transaction } from '../../types/database'
 import { useCards } from '../cards/api'
 import PaymentForm from '../cards/PaymentForm'
+import type { TxMode } from './modes'
 import TransactionForm from './TransactionForm'
 
 interface Props {
   transaction: Transaction | null
   defaultDate: string
   defaultCardId?: string
+  /** Tipo escolhido no botão "+" */
+  defaultMode?: TxMode
   onClose: () => void
 }
 
 /** Abre o formulário certo: pagamento de fatura ou lançamento comum. */
-export default function TransactionEditor({ transaction, defaultDate, defaultCardId, onClose }: Props) {
+export default function TransactionEditor({ transaction, defaultDate, defaultCardId, defaultMode, onClose }: Props) {
   const cards = useCards()
 
   if (transaction?.kind === 'card_payment') {
@@ -25,6 +28,7 @@ export default function TransactionEditor({ transaction, defaultDate, defaultCar
       transaction={transaction}
       defaultDate={defaultDate}
       defaultCardId={defaultCardId}
+      defaultMode={defaultMode}
       onClose={onClose}
     />
   )

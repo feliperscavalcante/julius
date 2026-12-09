@@ -6,7 +6,7 @@ import { dbErrorMessage } from '../../lib/dbErrors'
 import { formatCents } from '../../lib/money'
 import type { Transaction } from '../../types/database'
 import { useAccounts } from '../accounts/api'
-import { useCategories } from '../categories/api'
+import { categoryLabel, useCategories } from '../categories/api'
 import TransactionEditor from '../transactions/TransactionEditor'
 import TransactionRow from '../transactions/TransactionRow'
 import { invoiceKey, summarizeInvoice, useCardInvoices, useCards, useInvoiceTransactions } from './api'
@@ -133,6 +133,11 @@ export default function CardDetailPage() {
                 key={t.id}
                 transaction={t}
                 category={t.category_id ? categoryById.get(t.category_id) : undefined}
+                categoryName={
+                  t.category_id && categoryById.get(t.category_id)
+                    ? categoryLabel(categoryById.get(t.category_id)!, categories.data ?? [])
+                    : undefined
+                }
                 where={
                   t.kind === 'card_payment'
                     ? `Pagamento · ${accountName.get(t.account_id ?? '') ?? '?'} · ${formatShortDate(t.date)}`

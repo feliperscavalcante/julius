@@ -12,6 +12,8 @@ interface Props {
   autoFocus?: boolean
   /** Mostra o botão +/− (ex.: saldo inicial negativo) */
   allowNegative?: boolean
+  /** "bare": sem rótulo visível nem caixa, valor grande (formulário em linhas) */
+  variant?: 'boxed' | 'bare'
 }
 
 /**
@@ -19,7 +21,17 @@ interface Props {
  * os dígitos entram pela direita e a formatação (1.234,56) é automática.
  * Abre o teclado numérico no celular.
  */
-export default function MoneyInput({ id, label, value, onChange, hint, required, autoFocus, allowNegative }: Props) {
+export default function MoneyInput({
+  id,
+  label,
+  value,
+  onChange,
+  hint,
+  required,
+  autoFocus,
+  allowNegative,
+  variant = 'boxed',
+}: Props) {
   const inputRef = useRef<HTMLInputElement>(null)
   // O sinal fica guardado aqui para valer mesmo antes de digitar o valor
   const [negative, setNegative] = useState((value ?? 0) < 0)
@@ -54,6 +66,38 @@ export default function MoneyInput({ id, label, value, onChange, hint, required,
     const el = inputRef.current
     if (!el) return
     requestAnimationFrame(() => el.setSelectionRange(el.value.length, el.value.length))
+  }
+
+  if (variant === 'bare') {
+    return (
+      <div className="flex min-w-0 flex-1 flex-col">
+        <label htmlFor={id} className="sr-only">
+          {label}
+        </label>
+        <div className="flex items-baseline gap-1.5">
+          <span className="text-lg text-slate-500" aria-hidden="true">
+            R$
+          </span>
+          <input
+            ref={inputRef}
+            id={id}
+            type="text"
+            inputMode="numeric"
+            autoComplete="off"
+            placeholder="0,00"
+            required={required}
+            autoFocus={autoFocus}
+            value={display}
+            onChange={(e) => handleChange(e.target.value)}
+            onPaste={handlePaste}
+            onFocus={moveCaretToEnd}
+            onClick={moveCaretToEnd}
+            className="w-full min-w-0 bg-transparent text-2xl font-semibold tabular-nums text-slate-900 outline-none placeholder:text-slate-400"
+          />
+        </div>
+        {hint && <p className="text-xs text-slate-500">{hint}</p>}
+      </div>
+    )
   }
 
   return (

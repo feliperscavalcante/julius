@@ -1,6 +1,7 @@
 import { X } from 'lucide-react'
 import { createPortal } from 'react-dom'
 import {
+  useRef,
   useEffect,
   type ButtonHTMLAttributes,
   type InputHTMLAttributes,
@@ -111,15 +112,20 @@ export function Toggle({
   label,
   checked,
   onChange,
+  onClass = 'peer-checked:bg-brand-600',
+  labelClass = 'text-sm font-medium text-slate-700',
 }: {
   id: string
   label: string
   checked: boolean
   onChange: (value: boolean) => void
+  /** Cor da chave ligada (classe peer-checked:...) */
+  onClass?: string
+  labelClass?: string
 }) {
   return (
     <label htmlFor={id} className="flex cursor-pointer items-center justify-between gap-3 py-1">
-      <span className="text-sm font-medium text-slate-700">{label}</span>
+      <span className={labelClass}>{label}</span>
       <span className="relative inline-flex">
         <input
           id={id}
@@ -128,7 +134,9 @@ export function Toggle({
           checked={checked}
           onChange={(e) => onChange(e.target.checked)}
         />
-        <span className="h-6 w-11 rounded-full bg-slate-300 transition peer-checked:bg-brand-600 peer-focus-visible:ring-2 peer-focus-visible:ring-brand-100" />
+        <span
+          className={`h-6 w-11 rounded-full bg-slate-300 transition ${onClass} peer-focus-visible:ring-2 peer-focus-visible:ring-brand-100`}
+        />
         <span className="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition peer-checked:translate-x-5" />
       </span>
     </label>
@@ -170,6 +178,13 @@ export function SegmentedControl<T extends string>({
   )
 }
 
+/** true se o elemento é a última janela aberta (as janelas vão para o fim do body). */
+export function isTopDialog(el: HTMLElement | null): boolean {
+  if (!el) return false
+  const dialogs = document.querySelectorAll('[role="dialog"]')
+  return dialogs[dialogs.length - 1] === el
+}
+
 export function Modal({
   open,
   title,
@@ -184,9 +199,10 @@ export function Modal({
   /** Ações fixas no rodapé (ex.: botão Salvar), sempre visíveis mesmo com rolagem */
   footer?: ReactNode
 }) {
+  const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!open) return
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && isTopDialog(ref.current) && onClose()
     document.addEventListener('keydown', onKey)
     const previous = document.body.style.overflow
     document.body.style.overflow = 'hidden'
@@ -203,6 +219,7 @@ export function Modal({
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
       <button aria-label="Fechar" className="absolute inset-0 bg-black/50" onClick={onClose} />
       <div
+        ref={ref}
         role="dialog"
         aria-modal="true"
         aria-label={title}

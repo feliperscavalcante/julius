@@ -7,10 +7,12 @@ import { formatCents, isMoneyHidden } from '../../lib/money'
 import type { Transaction } from '../../types/database'
 import { summarizeInvoice, useCardInvoices, useCards } from '../cards/api'
 import { invoiceDueDate } from '../cards/invoice'
-import { useCategories } from '../categories/api'
+import { categoryLabel, useCategories } from '../categories/api'
 import { useDataOwner } from '../sharing/DataOwnerContext'
 import { useMonthTransactions } from '../transactions/api'
 import { useTogglePaid } from '../transactions/useTogglePaid'
+import type { TxMode } from '../transactions/modes'
+import { TypeChooser } from '../transactions/NewTransactionMenu'
 import TransactionEditor from '../transactions/TransactionEditor'
 import TransactionRow from '../transactions/TransactionRow'
 import { useWhereLabel } from '../transactions/useWhereLabel'
@@ -32,7 +34,8 @@ export default function CalendarPage() {
   const today = todayIso()
   const [month, setMonth] = useState(() => firstDayOfMonth(today))
   const [selected, setSelected] = useState(today)
-  const [editing, setEditing] = useState<Transaction | 'new' | null>(null)
+  const [editing, setEditing] = useState<Transaction | TxMode | null>(null)
+  const [choosing, setChoosing] = useState(false)
 
   const transactions = useMonthTransactions(month)
   const cards = useCards()
@@ -186,7 +189,7 @@ export default function CalendarPage() {
                 {firstDayOfMonth(selected) === month ? formatDayHeading(selected) : 'Escolha um dia'}
               </h2>
               {!readOnly && firstDayOfMonth(selected) === month && (
-                <button className="text-sm font-semibold text-brand-700" onClick={() => setEditing('new')}>
+                <button className="text-sm font-semibold text-brand-700" onClick={() => setChoosing(true)}>
                   + Lançar neste dia
                 </button>
               )}
@@ -217,6 +220,11 @@ export default function CalendarPage() {
                       key={t.id}
                       transaction={t}
                       category={t.category_id ? categoryById.get(t.category_id) : undefined}
+                      categoryName={
+                        t.category_id && categoryById.get(t.category_id)
+                          ? categoryLabel(categoryById.get(t.category_id)!, categories.data ?? [])
+                          : undefined
+                      }
                       where={whereLabel(t)}
                       onClick={() => !readOnly && setEditing(t)}
                       onTogglePaid={readOnly || t.credit_card_id ? undefined : () => togglePaid.toggle(t)}
@@ -231,9 +239,18 @@ export default function CalendarPage() {
 
       {editing && (
         <TransactionEditor
-          transaction={editing === 'new' ? null : editing}
+          transaction={typeof editing === 'string' ? null : editing}
+          defaultMode={typeof editing === 'string' ? editing : undefined}
           defaultDate={selected}
           onClose={() => setEditing(null)}
+        />
+      )}
+      {choosing && (
+        <TypeChooser
+          title={`Lançar em ${formatDayHeading(selected).toLowerCase()}`}
+          hasCards={(cards.data ?? []).some((c) => !c.archived)}
+          onPick={setEditing}
+          onClose={() => setChoosing(false)}
         />
       )}
       {togglePaid.dialog}

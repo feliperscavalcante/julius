@@ -1,5 +1,5 @@
 import { ColorDot } from '../../components/ui'
-import { formatShortDate } from '../../lib/dates'
+import { firstDayOfMonth, formatShortDate, todayIso } from '../../lib/dates'
 import { formatCents } from '../../lib/money'
 import type { Category, Transaction } from '../../types/database'
 
@@ -8,12 +8,23 @@ interface Props {
   category?: Category
   /** Texto da segunda linha: conta, cartão ou "origem → destino" */
   where: string
+  /** Nome da categoria com a principal (ex.: "Alimentação › Lanche") */
+  categoryName?: string
   onClick: () => void
   /** Quando ausente, o botão de pago/pendente não aparece (ex.: compras no cartão) */
   onTogglePaid?: () => void
 }
 
-export default function TransactionRow({ transaction: t, category, where, onClick, onTogglePaid }: Props) {
+export default function TransactionRow({
+  transaction: t,
+  category,
+  categoryName,
+  where,
+  onClick,
+  onTogglePaid,
+}: Props) {
+  // Pendente com data já passada (compras no cartão não vencem uma a uma)
+  const overdue = !t.paid && !t.credit_card_id && t.date < todayIso()
   const isCredit = t.kind === 'income'
   const isNeutral = t.kind === 'transfer' || t.kind === 'card_payment'
   const sign = isCredit ? '+' : isNeutral ? '' : '−'
@@ -35,7 +46,14 @@ export default function TransactionRow({ transaction: t, category, where, onClic
             {t.recurrence === 'fixed' && <span className="ml-1 text-xs font-normal text-slate-500">fixo</span>}
           </p>
           <p className="truncate text-xs text-slate-500">
-            {category ? `${category.name} · ` : ''}
+            {overdue && (
+              <span className="font-semibold text-red-600">
+                {t.kind === 'income' ? 'Atrasada' : 'Vencida'}
+                {/* Dentro do mês o título do dia já mostra a data */}
+                {t.date < firstDayOfMonth(todayIso()) && ` ${formatShortDate(t.date).slice(0, 5)}`} ·{' '}
+              </span>
+            )}
+            {category ? `${categoryName ?? category.name} · ` : ''}
             {where}
             {t.paid && t.paid_on && t.paid_on !== t.date && !t.credit_card_id && (
               <>
@@ -55,7 +73,11 @@ export default function TransactionRow({ transaction: t, category, where, onClic
           aria-label={t.paid ? 'Marcar como pendente' : 'Marcar como pago'}
           title={t.paid ? 'Pago' : 'Pendente'}
           className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 text-xs ${
-            t.paid ? 'border-brand-600 bg-brand-600 text-white' : 'border-slate-300 text-transparent'
+            t.paid
+              ? 'border-brand-600 bg-brand-600 text-white'
+              : overdue
+                ? 'border-red-400 text-transparent'
+                : 'border-slate-300 text-transparent'
           }`}
         >
           ✓

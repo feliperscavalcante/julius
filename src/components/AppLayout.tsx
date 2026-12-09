@@ -6,7 +6,10 @@ import { useWeeklyAutoSnapshot } from '../features/backups/api'
 import { useSettings } from '../features/settings/SettingsContext'
 import { useDataOwner } from '../features/sharing/DataOwnerContext'
 import AppStatus from '../features/pwa/AppStatus'
+import type { TxMode } from '../features/transactions/modes'
+import { FabMenu } from '../features/transactions/NewTransactionMenu'
 import TransactionEditor from '../features/transactions/TransactionEditor'
+import { useCards } from '../features/cards/api'
 import { todayIso } from '../lib/dates'
 import { usePrefetchCoreData } from '../lib/usePrefetchCoreData'
 import ProfileMenu from './ProfileMenu'
@@ -19,7 +22,11 @@ export default function AppLayout() {
   const { readOnly, ownerName, ownerId, stopViewing } = useDataOwner()
   const accounts = useAccounts()
   const [menuOpen, setMenuOpen] = useState(false)
-  const [creating, setCreating] = useState(false)
+  const [creating, setCreating] = useState<TxMode | null>(null)
+  const [fabOpen, setFabOpen] = useState(false)
+  const cards = useCards()
+  const hasCards = (cards.data ?? []).some((c) => !c.archived)
+  const closeFab = useCallback(() => setFabOpen(false), [])
   const closeMenu = useCallback(() => setMenuOpen(false), [])
 
   const hasAccounts = (accounts.data ?? []).some((a) => !a.archived)
@@ -32,7 +39,7 @@ export default function AppLayout() {
   useEffect(() => {
     if (!wantsNew || accounts.isLoading) return
     setParams({}, { replace: true })
-    if (!readOnly && hasAccounts) setCreating(true)
+    if (!readOnly && hasAccounts) setFabOpen(true)
   }, [wantsNew, accounts.isLoading, readOnly, hasAccounts, setParams])
 
   return (
@@ -96,20 +103,32 @@ export default function AppLayout() {
         </main>
       </div>
 
-      {/* Novo lançamento, disponível em todas as telas */}
+      {/* Novo lançamento, disponível em todas as telas: o "+" abre o menu de tipos */}
       {!readOnly && hasAccounts && (
-        <button
-          onClick={() => setCreating(true)}
-          aria-label="Novo lançamento"
-          title="Novo lançamento"
-          className="fixed right-4 bottom-[max(1.25rem,env(safe-area-inset-bottom))] z-30 flex h-14 w-14 items-center justify-center rounded-full bg-brand-700 text-white shadow-lg transition hover:brightness-110 sm:right-6 sm:bottom-6 print:hidden"
-        >
-          <Plus aria-hidden="true" size={28} />
-        </button>
+        <>
+          <FabMenu open={fabOpen} hasCards={hasCards} onPick={setCreating} onClose={closeFab} />
+          <button
+            onClick={() => setFabOpen((v) => !v)}
+            aria-label={fabOpen ? 'Fechar menu de lançamento' : 'Novo lançamento'}
+            aria-expanded={fabOpen}
+            aria-haspopup="menu"
+            title="Novo lançamento"
+            className="fixed right-4 bottom-[max(1.25rem,env(safe-area-inset-bottom))] z-[45] flex h-14 w-14 items-center justify-center rounded-full bg-brand-700 text-white shadow-lg transition hover:brightness-110 sm:right-6 sm:bottom-6 print:hidden"
+          >
+            <Plus aria-hidden="true" size={28} className={`transition-transform ${fabOpen ? 'rotate-45' : ''}`} />
+          </button>
+        </>
       )}
 
       <AppStatus />
-      {creating && <TransactionEditor transaction={null} defaultDate={todayIso()} onClose={() => setCreating(false)} />}
+      {creating && (
+        <TransactionEditor
+          transaction={null}
+          defaultDate={todayIso()}
+          defaultMode={creating}
+          onClose={() => setCreating(null)}
+        />
+      )}
     </div>
   )
 }

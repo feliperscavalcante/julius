@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import type { Category } from '../types/database'
-import { ColorDot } from './ui'
+import { Check } from 'lucide-react'
+import { Button, ColorDot, Modal } from './ui'
 
 /* ------------------------------------------------------------------ */
 /* Categoria: grade de ícones tocáveis + subcategorias em botões        */
@@ -123,5 +124,89 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
     >
       {children}
     </button>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/* Janelas de escolha usadas pelo formulário em linhas                   */
+/* ------------------------------------------------------------------ */
+
+/** Lista de contas ou cartões; tocar escolhe e fecha. */
+export function OptionSheet({
+  title,
+  options,
+  value,
+  onChange,
+  onClose,
+}: {
+  title: string
+  options: SourceOption[]
+  value: string
+  onChange: (value: string) => void
+  onClose: () => void
+}) {
+  return (
+    <Modal open title={title} onClose={onClose}>
+      <ul className="-mx-2 flex flex-col" role="radiogroup" aria-label={title}>
+        {options.map((o) => (
+          <li key={o.value}>
+            <button
+              type="button"
+              role="radio"
+              aria-checked={o.value === value}
+              onClick={() => {
+                onChange(o.value)
+                onClose()
+              }}
+              className={`flex w-full items-center gap-3 rounded-xl px-2 py-2.5 text-left ${
+                o.value === value ? 'bg-brand-50' : 'hover:bg-slate-50'
+              }`}
+            >
+              <ColorDot color={o.color} icon={o.icon} />
+              <span className="min-w-0 flex-1 truncate font-medium">{o.label}</span>
+              {o.value === value && <Check size={18} aria-hidden="true" className="text-brand-700" />}
+            </button>
+          </li>
+        ))}
+        {options.length === 0 && <li className="px-2 py-3 text-sm text-slate-500">Nada cadastrado ainda.</li>}
+      </ul>
+    </Modal>
+  )
+}
+
+/**
+ * Grade de categorias. Categoria sem subcategorias escolhe e fecha;
+ * com subcategorias, mostra as opções e fecha ao escolher uma delas.
+ */
+export function CategorySheet({
+  categories,
+  value,
+  onChange,
+  onClose,
+}: {
+  categories: Category[]
+  value: string
+  onChange: (id: string) => void
+  onClose: () => void
+}) {
+  function pick(id: string) {
+    onChange(id)
+    const c = categories.find((x) => x.id === id)
+    const hasChildren = c && !c.parent_id && categories.some((x) => x.parent_id === c.id)
+    if (!id || !hasChildren || c.id === value) onClose()
+  }
+  return (
+    <Modal
+      open
+      title="Categoria"
+      onClose={onClose}
+      footer={
+        <Button type="button" className="w-full" onClick={onClose}>
+          Concluir
+        </Button>
+      }
+    >
+      <CategoryPicker label="Escolha a categoria" categories={categories} value={value} onChange={pick} />
+    </Modal>
   )
 }
