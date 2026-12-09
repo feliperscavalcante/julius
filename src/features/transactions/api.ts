@@ -4,6 +4,7 @@ import { throwIfError } from '../../lib/dbErrors'
 import { supabase } from '../../lib/supabase'
 import type { NewTransaction, Transaction } from '../../types/database'
 import { useAuth } from '../auth/AuthContext'
+import { escapeLike } from './filters'
 
 /** Em séries (fixos e parcelados): só este lançamento ou este e os seguintes. */
 export type SeriesScope = 'one' | 'future'
@@ -26,6 +27,26 @@ export function useMonthTransactions(month: string) {
           .lte('date', to)
           .order('date', { ascending: false })
           .order('created_at', { ascending: false }),
+      ) as Transaction[],
+  })
+}
+
+/** Busca por descrição em todos os meses (até 100 resultados, mais recentes primeiro). */
+export function useSearchTransactions(text: string) {
+  const { user } = useAuth()
+  const term = text.trim()
+  return useQuery({
+    queryKey: ['transactions', user?.id, 'search', term.toLowerCase()],
+    enabled: !!user && term.length >= 2,
+    queryFn: async () =>
+      throwIfError(
+        await supabase
+          .from('transactions')
+          .select('*')
+          .eq('user_id', user!.id)
+          .ilike('description', `%${escapeLike(term)}%`)
+          .order('date', { ascending: false })
+          .limit(100),
       ) as Transaction[],
   })
 }
