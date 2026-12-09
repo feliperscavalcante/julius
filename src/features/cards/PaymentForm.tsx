@@ -2,10 +2,11 @@ import { useState, type FormEvent } from 'react'
 import { Alert, Button, Modal, SelectField, TextField } from '../../components/ui'
 import { formatMonth, todayIso } from '../../lib/dates'
 import { dbErrorMessage } from '../../lib/dbErrors'
+import { useFeedback } from '../../components/feedback/FeedbackContext'
 import MoneyInput from '../../components/MoneyInput'
 import type { CreditCard, Transaction } from '../../types/database'
 import { useAccounts } from '../accounts/api'
-import { useCreateTransactions, useDeleteTransaction, useUpdateTransaction } from '../transactions/api'
+import { useCreateTransactions, useDeleteTransaction, useRestoreTransactions, useUpdateTransaction } from '../transactions/api'
 
 interface Props {
   card: CreditCard
@@ -23,6 +24,8 @@ export default function PaymentForm({ card, invoiceMonth, suggestedCents = 0, pa
   const create = useCreateTransactions()
   const update = useUpdateTransaction()
   const remove = useDeleteTransaction()
+  const restore = useRestoreTransactions()
+  const { toast, confirm } = useFeedback()
 
   const activeAccounts = (accounts.data ?? []).filter((a) => !a.archived || a.id === payment?.account_id)
   const [amount, setAmount] = useState<number | null>(payment?.amount_cents ?? (suggestedCents || null))
@@ -60,16 +63,20 @@ export default function PaymentForm({ card, invoiceMonth, suggestedCents = 0, pa
           { ...fields, recurrence: 'none', recurrence_group_id: null, installment_number: null, installment_total: null },
         ])
       onClose()
+      toast(payment ? 'Pagamento atualizado' : 'Pagamento registrado')
     } catch (err) {
       setError(dbErrorMessage(err))
     }
   }
 
   async function handleDelete() {
-    if (!payment || !window.confirm('Excluir este pagamento de fatura?')) return
+    if (!payment) return
+    const ok = await confirm({ title: 'Excluir pagamento?', message: 'O valor volta a constar como devido na fatura.', confirmLabel: 'Excluir', tone: 'danger' })
+    if (!ok) return
     try {
-      await remove.mutateAsync({ original: payment, scope: 'one' })
+      const deleted = await remove.mutateAsync({ original: payment, scope: 'one' })
       onClose()
+      toast('Pagamento excluído', { action: { label: 'Desfazer', onClick: () => restore.mutateAsync(deleted).then(() => toast('Exclusão desfeita')) } })
     } catch (err) {
       setError(dbErrorMessage(err))
     }

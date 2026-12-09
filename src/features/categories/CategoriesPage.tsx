@@ -13,6 +13,7 @@ import {
   SelectField,
   TextField,
 } from '../../components/ui'
+import { useFeedback } from '../../components/feedback/FeedbackContext'
 import { dbErrorMessage } from '../../lib/dbErrors'
 import type { Category, CategoryKind } from '../../types/database'
 import { useCategories, useDeleteCategory, useSaveCategory, useSetCategoryArchived } from './api'
@@ -114,6 +115,7 @@ function CategoryForm({
   const save = useSaveCategory()
   const setArchived = useSetCategoryArchived()
   const remove = useDeleteCategory()
+  const { toast, confirm } = useFeedback()
 
   const kind = category?.kind ?? defaultKind
   const [name, setName] = useState(category?.name ?? '')
@@ -138,6 +140,7 @@ function CategoryForm({
         parent_id: parentId || null,
       })
       onClose()
+      toast(category ? 'Categoria atualizada' : 'Categoria criada')
     } catch (err) {
       setError(dbErrorMessage(err))
     }
@@ -148,16 +151,25 @@ function CategoryForm({
     try {
       await setArchived.mutateAsync({ id: category.id, archived: !category.archived })
       onClose()
+      toast(category.archived ? 'Categoria desarquivada' : 'Categoria arquivada')
     } catch (err) {
       setError(dbErrorMessage(err))
     }
   }
 
   async function handleDelete() {
-    if (!category || !window.confirm(`Excluir a categoria "${category.name}"?`)) return
+    if (!category) return
+    const ok = await confirm({
+      title: `Excluir a categoria "${category.name}"?`,
+      message: 'Só é possível excluir categorias sem lançamentos. Para manter o histórico, prefira arquivar.',
+      confirmLabel: 'Excluir',
+      tone: 'danger',
+    })
+    if (!ok) return
     try {
       await remove.mutateAsync(category.id)
       onClose()
+      toast('Categoria excluída')
     } catch (err) {
       setError(dbErrorMessage(err))
     }

@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
 import AppLayout from './components/AppLayout'
+import { FeedbackProvider } from './components/feedback/FeedbackProvider'
 import { FullScreenLoader } from './components/ui'
 import AccountsPage from './features/accounts/AccountsPage'
 import CardDetailPage from './features/cards/CardDetailPage'
@@ -47,11 +48,13 @@ function AuthGate() {
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <HashRouter>
-          <AuthGate />
-        </HashRouter>
-      </AuthProvider>
+      <FeedbackProvider>
+        <AuthProvider>
+          <HashRouter>
+            <AuthGate />
+          </HashRouter>
+        </AuthProvider>
+      </FeedbackProvider>
     </QueryClientProvider>
   )
 }

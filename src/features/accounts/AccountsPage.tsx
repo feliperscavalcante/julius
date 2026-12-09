@@ -14,6 +14,7 @@ import {
   Toggle,
 } from '../../components/ui'
 import { dbErrorMessage } from '../../lib/dbErrors'
+import { useFeedback } from '../../components/feedback/FeedbackContext'
 import MoneyInput from '../../components/MoneyInput'
 import { formatCents } from '../../lib/money'
 import { ACCOUNT_TYPE_LABELS, type Account, type AccountType } from '../../types/database'
@@ -116,6 +117,7 @@ function AccountForm({ account, onClose }: { account: Account | null; onClose: (
   const save = useSaveAccount()
   const setArchived = useSetAccountArchived()
   const remove = useDeleteAccount()
+  const { toast, confirm } = useFeedback()
 
   const [name, setName] = useState(account?.name ?? '')
   const [type, setType] = useState<AccountType>(account?.type ?? 'checking')
@@ -138,6 +140,7 @@ function AccountForm({ account, onClose }: { account: Account | null; onClose: (
         include_in_total: includeInTotal,
       })
       onClose()
+      toast(account ? 'Conta atualizada' : 'Conta criada')
     } catch (err) {
       setError(dbErrorMessage(err))
     }
@@ -148,16 +151,25 @@ function AccountForm({ account, onClose }: { account: Account | null; onClose: (
     try {
       await setArchived.mutateAsync({ id: account.id, archived: !account.archived })
       onClose()
+      toast(account.archived ? 'Conta desarquivada' : 'Conta arquivada')
     } catch (err) {
       setError(dbErrorMessage(err))
     }
   }
 
   async function handleDelete() {
-    if (!account || !window.confirm(`Excluir a conta "${account.name}"? Isso não pode ser desfeito.`)) return
+    if (!account) return
+    const ok = await confirm({
+      title: `Excluir a conta "${account.name}"?`,
+      message: 'Só é possível excluir contas sem lançamentos. Para guardar o histórico, prefira arquivar.',
+      confirmLabel: 'Excluir',
+      tone: 'danger',
+    })
+    if (!ok) return
     try {
       await remove.mutateAsync(account.id)
       onClose()
+      toast('Conta excluída')
     } catch (err) {
       setError(dbErrorMessage(err))
     }

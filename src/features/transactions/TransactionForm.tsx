@@ -9,7 +9,8 @@ import { useAccounts } from '../accounts/api'
 import { useCards } from '../cards/api'
 import { invoiceMonthFor } from '../cards/invoice'
 import { categoryLabel, useCategories } from '../categories/api'
-import { useCreateTransactions, useDeleteTransaction, useUpdateTransaction, type SeriesScope } from './api'
+import { useFeedback } from '../../components/feedback/FeedbackContext'
+import { useCreateTransactions, useDeleteTransaction, useRestoreTransactions, useUpdateTransaction, type SeriesScope } from './api'
 import { buildSeries, FIXED_MONTHS_AHEAD } from './series'
 
 type FormKind = 'expense' | 'income' | 'transfer'
@@ -43,6 +44,8 @@ export default function TransactionForm({ transaction, defaultDate, defaultCardI
   const create = useCreateTransactions()
   const update = useUpdateTransaction()
   const remove = useDeleteTransaction()
+  const restore = useRestoreTransactions()
+  const { toast, confirm } = useFeedback()
 
   const editing = !!transaction
   const activeAccounts = (accounts.data ?? []).filter(
@@ -147,8 +150,11 @@ export default function TransactionForm({ transaction, defaultDate, defaultCardI
     try {
       if (editing) {
         await update.mutateAsync({ original: transaction, changes: fields, scope })
+        toast(scope === 'future' && inSeries ? 'Lançamento e próximos atualizados' : 'Lançamento atualizado')
       } else {
-        await create.mutateAsync(buildSeries({ base: fields, recurrence, installments: installmentCount }))
+        const rows = buildSeries({ base: fields, recurrence, installments: installmentCount })
+        await create.mutateAsync(rows)
+        toast(rows.length > 1 ? `${rows.length} lançamentos criados` : 'Lançamento salvo')
       }
       onClose()
     } catch (err) {
@@ -158,11 +164,36 @@ export default function TransactionForm({ transaction, defaultDate, defaultCardI
 
   async function handleDelete() {
     if (!transaction) return
-    const what = inSeries && scope === 'future' ? 'este lançamento e os próximos da série' : 'este lançamento'
-    if (!window.confirm(`Excluir ${what}?`)) return
+    const answer = await confirm({
+      title: 'Excluir lançamento?',
+      message: inSeries ? 'Este lançamento faz parte de uma série.' : `"${transaction.description}"`,
+      confirmLabel: 'Excluir',
+      tone: 'danger',
+      choices: inSeries
+        ? [
+            { value: 'one', label: 'Só este' },
+            { value: 'future', label: 'Este e os próximos' },
+          ]
+        : undefined,
+    })
+    if (!answer) return
+    const deleteScope: SeriesScope = answer === 'future' ? 'future' : 'one'
     try {
-      await remove.mutateAsync({ original: transaction, scope })
+      const deleted = await remove.mutateAsync({ original: transaction, scope: deleteScope })
       onClose()
+      toast(deleted.length > 1 ? `${deleted.length} lançamentos excluídos` : 'Lançamento excluído', {
+        action: {
+          label: 'Desfazer',
+          onClick: async () => {
+            try {
+              await restore.mutateAsync(deleted)
+              toast('Exclusão desfeita')
+            } catch (err) {
+              toast(dbErrorMessage(err), { tone: 'error' })
+            }
+          },
+        },
+      })
     } catch (err) {
       setError(dbErrorMessage(err))
     }

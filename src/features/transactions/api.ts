@@ -122,19 +122,27 @@ export function useSetPaid() {
 export function useDeleteTransaction() {
   const invalidate = useInvalidateFinancials()
   return useMutation({
+    /** Apaga e devolve as linhas apagadas, para permitir "Desfazer". */
     mutationFn: async ({ original, scope }: { original: Transaction; scope: SeriesScope }) => {
-      if (scope === 'future' && original.recurrence_group_id) {
-        throwIfError(
-          await supabase
-            .from('transactions')
-            .delete()
-            .eq('recurrence_group_id', original.recurrence_group_id)
-            .gte('date', original.date),
-        )
-      } else {
-        throwIfError(await supabase.from('transactions').delete().eq('id', original.id))
-      }
+      const query =
+        scope === 'future' && original.recurrence_group_id
+          ? supabase
+              .from('transactions')
+              .delete()
+              .eq('recurrence_group_id', original.recurrence_group_id)
+              .gte('date', original.date)
+          : supabase.from('transactions').delete().eq('id', original.id)
+      return throwIfError(await query.select()) as Transaction[]
     },
+    onSuccess: invalidate,
+  })
+}
+
+/** Recoloca lançamentos apagados, com os mesmos ids (usado pelo "Desfazer"). */
+export function useRestoreTransactions() {
+  const invalidate = useInvalidateFinancials()
+  return useMutation({
+    mutationFn: async (rows: Transaction[]) => throwIfError(await supabase.from('transactions').insert(rows)),
     onSuccess: invalidate,
   })
 }

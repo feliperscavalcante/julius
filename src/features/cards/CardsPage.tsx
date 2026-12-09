@@ -15,6 +15,7 @@ import {
 } from '../../components/ui'
 import { formatShortDate, todayIso } from '../../lib/dates'
 import { dbErrorMessage } from '../../lib/dbErrors'
+import { useFeedback } from '../../components/feedback/FeedbackContext'
 import MoneyInput from '../../components/MoneyInput'
 import { formatCents } from '../../lib/money'
 import type { CreditCard } from '../../types/database'
@@ -123,6 +124,7 @@ export function CardForm({ card, onClose, onDeleted }: { card: CreditCard | null
   const save = useSaveCard()
   const setArchived = useSetCardArchived()
   const remove = useDeleteCard()
+  const { toast, confirm } = useFeedback()
 
   const [name, setName] = useState(card?.name ?? '')
   const [limit, setLimit] = useState<number | null>(card?.limit_cents ?? null)
@@ -151,6 +153,7 @@ export function CardForm({ card, onClose, onDeleted }: { card: CreditCard | null
         color,
       })
       onClose()
+      toast(card ? 'Cartão atualizado' : 'Cartão criado')
     } catch (err) {
       setError(dbErrorMessage(err))
     }
@@ -161,17 +164,26 @@ export function CardForm({ card, onClose, onDeleted }: { card: CreditCard | null
     try {
       await setArchived.mutateAsync({ id: card.id, archived: !card.archived })
       onClose()
+      toast(card.archived ? 'Cartão desarquivado' : 'Cartão arquivado')
     } catch (err) {
       setError(dbErrorMessage(err))
     }
   }
 
   async function handleDelete() {
-    if (!card || !window.confirm(`Excluir o cartão "${card.name}"?`)) return
+    if (!card) return
+    const ok = await confirm({
+      title: `Excluir o cartão "${card.name}"?`,
+      message: 'Só é possível excluir cartões sem compras. Para manter o histórico, prefira arquivar.',
+      confirmLabel: 'Excluir',
+      tone: 'danger',
+    })
+    if (!ok) return
     try {
       await remove.mutateAsync(card.id)
       onDeleted?.()
       onClose()
+      toast('Cartão excluído')
     } catch (err) {
       setError(dbErrorMessage(err))
     }
