@@ -19,6 +19,8 @@ import { invoiceKey, summarizeInvoice, useCardInvoices, useCards } from '../card
 import { invoiceDueDate, invoiceStatus, relevantInvoiceMonth } from '../cards/invoice'
 import { StatusBadge } from '../cards/StatusBadge'
 import { useCategories } from '../categories/api'
+import { useGoals } from '../goals/api'
+import { goalProgress } from '../goals/progress'
 import { useMonthTransactions, useTransactionsRange } from '../transactions/api'
 import CategoryBars from './CategoryBars'
 import GettingStarted from './GettingStarted'
@@ -42,6 +44,7 @@ export default function DashboardPage() {
   const cards = useCards()
   const invoices = useCardInvoices()
   const monthTx = useMonthTransactions(month)
+  const goals = useGoals()
   const history = useTransactionsRange(historyFrom, lastDayOfMonth(month))
 
   const activeAccounts = (accounts.data ?? []).filter((a) => !a.archived)
@@ -206,6 +209,42 @@ export default function DashboardPage() {
                     </Link>
                   </li>
                 ))}
+              </ul>
+            </Card>
+          )}
+
+          {/* Objetivos */}
+          {(goals.data ?? []).length > 0 && (
+            <Card className="p-5">
+              <div className="mb-3 flex items-baseline justify-between">
+                <p className="text-sm text-slate-600">Objetivos</p>
+                <Link to="/objetivos" className="text-sm font-semibold text-brand-700">
+                  Ver todos →
+                </Link>
+              </div>
+              <ul className="flex flex-col gap-3">
+                {(goals.data ?? []).slice(0, 3).map((g) => {
+                  const p = goalProgress(g, balances.data?.get(g.account_id ?? '') ?? 0, today)
+                  return (
+                    <li key={g.id}>
+                      <div className="mb-1 flex items-baseline justify-between gap-3 text-sm">
+                        <span className="min-w-0 truncate">
+                          {g.icon || '🎯'} {g.name}
+                        </span>
+                        <span className="shrink-0 tabular-nums">
+                          <strong>{formatCents(p.saved_cents)}</strong>
+                          <span className="text-xs text-slate-500"> de {formatCents(g.target_cents)}</span>
+                        </span>
+                      </div>
+                      <div className="h-2 overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
+                        <div
+                          className="h-full rounded-full"
+                          style={{ width: `${p.percent}%`, backgroundColor: g.color }}
+                        />
+                      </div>
+                    </li>
+                  )
+                })}
               </ul>
             </Card>
           )}

@@ -59,6 +59,20 @@ export interface CreditCard {
   updated_at: string
 }
 
+export interface Goal {
+  id: string
+  user_id: string
+  name: string
+  target_cents: number
+  target_date: string | null
+  account_id: string | null
+  color: string
+  icon: string | null
+  achieved_at: string | null
+  created_at: string
+  updated_at: string
+}
+
 export interface CardInvoiceTotals {
   credit_card_id: string
   user_id: string
