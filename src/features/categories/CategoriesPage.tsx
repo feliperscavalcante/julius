@@ -180,8 +180,14 @@ function CategoryForm({
       open
       title={`${category ? 'Editar' : 'Nova'} categoria de ${kind === 'expense' ? 'despesa' : 'receita'}`}
       onClose={onClose}
+    
+      footer={
+        <Button type="submit" form="category-form" className="w-full" disabled={save.isPending}>
+          {save.isPending ? 'Salvando...' : 'Salvar'}
+        </Button>
+      }
     >
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+      <form id="category-form" onSubmit={handleSubmit} className="flex flex-col gap-4">
         <TextField id="cat-name" label="Nome" required maxLength={60} value={name} onChange={(e) => setName(e.target.value)} />
         <TextField
           id="cat-icon"
@@ -205,9 +211,6 @@ function CategoryForm({
 
         {error && <Alert tone="error">{error}</Alert>}
 
-        <Button type="submit" disabled={save.isPending}>
-          {save.isPending ? 'Salvando...' : 'Salvar'}
-        </Button>
         {category && (
           <div className="flex gap-2">
             <Button type="button" variant="secondary" className="flex-1" onClick={handleArchive}>

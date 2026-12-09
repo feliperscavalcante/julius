@@ -89,8 +89,14 @@ export default function PaymentForm({ card, invoiceMonth, suggestedCents = 0, pa
       open
       title={`${payment ? 'Editar pagamento' : 'Pagar fatura'} · ${formatMonth(payment?.invoice_month ?? invoiceMonth)}`}
       onClose={onClose}
+    
+      footer={
+        <Button type="submit" form="payment-form" className="w-full" disabled={busy}>
+          {busy ? 'Salvando...' : payment ? 'Salvar' : 'Registrar pagamento'}
+        </Button>
+      }
     >
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+      <form id="payment-form" onSubmit={handleSubmit} className="flex flex-col gap-4">
         <p className="text-sm text-slate-600">
           Cartão <strong>{card.name}</strong>. O valor sai da conta escolhida e abate da fatura.
         </p>
@@ -109,9 +115,6 @@ export default function PaymentForm({ card, invoiceMonth, suggestedCents = 0, pa
 
         {error && <Alert tone="error">{error}</Alert>}
 
-        <Button type="submit" disabled={busy}>
-          {busy ? 'Salvando...' : payment ? 'Salvar' : 'Registrar pagamento'}
-        </Button>
         {payment && (
           <Button type="button" variant="secondary" className="text-red-600" disabled={busy} onClick={handleDelete}>
             Excluir pagamento

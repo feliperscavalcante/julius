@@ -190,8 +190,14 @@ export function CardForm({ card, onClose, onDeleted }: { card: CreditCard | null
   }
 
   return (
-    <Modal open title={card ? 'Editar cartão' : 'Novo cartão'} onClose={onClose}>
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+    <Modal open title={card ? 'Editar cartão' : 'Novo cartão'} onClose={onClose}
+      footer={
+        <Button type="submit" form="card-form" className="w-full" disabled={save.isPending}>
+          {save.isPending ? 'Salvando...' : 'Salvar'}
+        </Button>
+      }
+    >
+      <form id="card-form" onSubmit={handleSubmit} className="flex flex-col gap-4">
         <TextField id="card-name" label="Nome" required maxLength={60} placeholder="Ex.: Nubank" value={name} onChange={(e) => setName(e.target.value)} />
         <MoneyInput id="card-limit" label="Limite" value={limit} onChange={setLimit} />
         <div className="grid grid-cols-2 gap-3">
@@ -240,9 +246,6 @@ export function CardForm({ card, onClose, onDeleted }: { card: CreditCard | null
 
         {error && <Alert tone="error">{error}</Alert>}
 
-        <Button type="submit" disabled={save.isPending}>
-          {save.isPending ? 'Salvando...' : 'Salvar'}
-        </Button>
         {card && (
           <div className="flex gap-2">
             <Button type="button" variant="secondary" className="flex-1" onClick={handleArchive}>

@@ -204,8 +204,14 @@ export default function TransactionForm({ transaction, defaultDate, defaultCardI
   const lockSource = editing && inSeries
 
   return (
-    <Modal open title={editing ? 'Editar lançamento' : 'Novo lançamento'} onClose={onClose}>
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+    <Modal open title={editing ? 'Editar lançamento' : 'Novo lançamento'} onClose={onClose}
+      footer={
+        <Button type="submit" form="transaction-form" className="w-full" disabled={busy}>
+          {busy ? 'Salvando...' : 'Salvar'}
+        </Button>
+      }
+    >
+      <form id="transaction-form" onSubmit={handleSubmit} className="flex flex-col gap-4">
         {!editing && <SegmentedControl label="Tipo" value={kind} options={KIND_OPTIONS} onChange={changeKind} />}
 
         <MoneyInput
@@ -367,9 +373,6 @@ export default function TransactionForm({ transaction, defaultDate, defaultCardI
 
         {error && <Alert tone="error">{error}</Alert>}
 
-        <Button type="submit" disabled={busy}>
-          {busy ? 'Salvando...' : 'Salvar'}
-        </Button>
         {editing && (
           <Button type="button" variant="secondary" className="text-red-600" disabled={busy} onClick={handleDelete}>
             Excluir

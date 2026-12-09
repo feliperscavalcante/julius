@@ -176,8 +176,14 @@ function AccountForm({ account, onClose }: { account: Account | null; onClose: (
   }
 
   return (
-    <Modal open title={account ? 'Editar conta' : 'Nova conta'} onClose={onClose}>
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+    <Modal open title={account ? 'Editar conta' : 'Nova conta'} onClose={onClose}
+      footer={
+        <Button type="submit" form="account-form" className="w-full" disabled={save.isPending}>
+          {save.isPending ? 'Salvando...' : 'Salvar'}
+        </Button>
+      }
+    >
+      <form id="account-form" onSubmit={handleSubmit} className="flex flex-col gap-4">
         <TextField id="acc-name" label="Nome" required maxLength={60} value={name} onChange={(e) => setName(e.target.value)} />
         <SelectField id="acc-type" label="Tipo" value={type} onChange={(e) => setType(e.target.value as AccountType)}>
           {Object.entries(ACCOUNT_TYPE_LABELS).map(([value, label]) => (
@@ -199,9 +205,6 @@ function AccountForm({ account, onClose }: { account: Account | null; onClose: (
 
         {error && <Alert tone="error">{error}</Alert>}
 
-        <Button type="submit" disabled={save.isPending}>
-          {save.isPending ? 'Salvando...' : 'Salvar'}
-        </Button>
         {account && (
           <div className="flex gap-2">
             <Button type="button" variant="secondary" className="flex-1" onClick={handleArchive}>

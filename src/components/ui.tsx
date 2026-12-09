@@ -165,11 +165,14 @@ export function Modal({
   title,
   onClose,
   children,
+  footer,
 }: {
   open: boolean
   title: string
   onClose: () => void
   children: ReactNode
+  /** Ações fixas no rodapé (ex.: botão Salvar), sempre visíveis mesmo com rolagem */
+  footer?: ReactNode
 }) {
   useEffect(() => {
     if (!open) return
@@ -200,7 +203,14 @@ export function Modal({
             ✕
           </button>
         </div>
-        <div className="overflow-y-auto px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">{children}</div>
+        <div className={`overflow-y-auto px-5 py-4 ${footer ? '' : 'pb-[max(1rem,env(safe-area-inset-bottom))]'}`}>
+          {children}
+        </div>
+        {footer && (
+          <div className="border-t border-slate-100 bg-white px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:rounded-b-2xl">
+            {footer}
+          </div>
+        )}
       </div>
     </div>
   )
