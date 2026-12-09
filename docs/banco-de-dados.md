@@ -62,6 +62,12 @@ npx supabase db push
 - Preferências e compartilhamentos não fazem parte do ponto de restauração.
 - O formato tem um campo `version` (hoje 1), para permitir mudanças futuras no schema.
 
+## Data do lançamento e dia do pagamento
+
+- `date`: data do lançamento (vencimento/competência). Orçamentos, categorias, relatórios e faturas usam esta data.
+- `paid_on`: dia em que foi pago ou recebido. Saldos do resumo e extrato usam esta data.
+- Gatilho `transactions_paid_on` (migração 8): pendente fica com `paid_on` nulo; pago sem `paid_on` recebe a própria `date`.
+
 ## Regras da fatura do cartão
 
 - A fatura é identificada pelo **mês de vencimento** (`invoice_month`, sempre dia 1).

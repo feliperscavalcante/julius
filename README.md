@@ -15,7 +15,7 @@ Controle de finanças pessoais com contas, cartões de crédito, faturas e dashb
 - [x] Cartões de crédito com fechamento, vencimento e faturas
 - [x] Dashboard com resumo mensal e gráficos
 - [x] Compartilhamento somente leitura entre usuários
-- [ ] Instalação no celular (PWA)
+- [x] Instalação no celular e no computador (PWA), com atalhos e aviso de nova versão
 
 ### Fase 2 (concluída)
 
@@ -35,6 +35,7 @@ Controle de finanças pessoais com contas, cartões de crédito, faturas e dashb
 - [x] Limite total dos cartões, despesas fixas × parceladas e parcelas a vencer
 - [x] Resumo personalizável (mostrar, ocultar e reordenar blocos)
 - [x] Calendário mensal de lançamentos e vencimentos
+- [x] Dia do pagamento separado da data do lançamento (saldo × orçamento)
 
 ## Stack
 

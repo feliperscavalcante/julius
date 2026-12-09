@@ -31,8 +31,11 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ### Adicionado
 
+- App instalável: ícones novos, atalhos no ícone (Novo lançamento, Lançamentos, Calendário), botão de instalar e aviso de nova versão.
+- Aviso de sem internet.
+- Dia do pagamento (migração 8): saldo e extrato contam no dia em que foi pago; orçamento e relatórios seguem a data do lançamento. Marcar como pago pergunta o dia.
 - Calendário mensal com receitas, despesas, pendências e vencimentos de fatura de cada dia.
-- Resumo personalizável: mostrar, ocultar e reordenar blocos, salvo na conta.
+- Resumo personalizável: mostrar, ocultar e reordenar blocos arrastando, salvo na conta.
 - Limite total, usado e disponível de todos os cartões (tela de cartões e resumo).
 - Despesas do mês separadas em fixas, parceladas e avulsas, com o total de parcelas a vencer.
 - Saldo final de cada conta em meses passados e previsto em meses futuros.
