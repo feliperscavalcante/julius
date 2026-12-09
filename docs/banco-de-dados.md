@@ -13,6 +13,8 @@ O Julius usa o Postgres do Supabase. Toda a estrutura fica em `supabase/migratio
 
 > Aplique o schema e as políticas RLS juntos. Entre um e outro, as tabelas ficam sem proteção.
 
+> **Permissões (GRANT):** projetos do Supabase criados a partir de 30/05/2026 não liberam tabelas novas para a API automaticamente. Toda tabela nova precisa de `grant ... to authenticated` na própria migração, senão o app recebe `permission denied for table` (erro 42501). O GRANT libera a tabela; o RLS continua decidindo quais linhas cada usuário vê.
+
 ### Pela Supabase CLI (opcional)
 
 ```bash
