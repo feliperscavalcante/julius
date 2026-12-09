@@ -19,3 +19,19 @@ body {
   @apply bg-slate-50 text-slate-900 antialiased;
   padding-bottom: env(safe-area-inset-bottom);
 }
+
+/* Impressão / "Salvar como PDF" dos relatórios */
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+  body {
+    @apply bg-white;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  tr {
+    break-inside: avoid;
+  }
+}

@@ -26,8 +26,8 @@ export default function AppLayout() {
   const { readOnly, ownerName, ownerId, stopViewing } = useDataOwner()
 
   return (
-    <div className="min-h-screen pb-20 sm:pb-0">
-      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white">
+    <div className="min-h-screen pb-20 sm:pb-0 print:pb-0">
+      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white print:hidden">
         <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-4 px-4">
           <div className="flex items-center gap-2">
             <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="h-8 w-8" />
@@ -68,7 +68,7 @@ export default function AppLayout() {
       </header>
 
       {readOnly && (
-        <div className="sticky top-14 z-10 border-b border-amber-200 bg-amber-50">
+        <div className="sticky top-14 z-10 border-b border-amber-200 bg-amber-50 print:hidden">
           <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 py-2 text-sm text-amber-900">
             <Eye aria-hidden="true" size={18} className="shrink-0" />
             <span className="min-w-0 flex-1">
@@ -81,14 +81,14 @@ export default function AppLayout() {
         </div>
       )}
 
-      <main className="mx-auto max-w-5xl p-4">
+      <main className="mx-auto max-w-5xl p-4 print:max-w-none print:p-0">
         {/* A chave refaz a tela ao trocar de pessoa ou ao ocultar/mostrar valores */}
         <Outlet key={`${ownerId}-${hideValues ? 'ocultos' : 'visiveis'}`} />
       </main>
 
       <nav
         aria-label="Principal"
-        className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] sm:hidden"
+        className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 print:hidden border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] sm:hidden"
       >
         {NAV_ITEMS.map((item) => (
           <NavLink

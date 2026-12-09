@@ -17,10 +17,13 @@ Controle de finanças pessoais com contas, cartões de crédito, faturas e dashb
 - [x] Compartilhamento somente leitura entre usuários
 - [ ] Instalação no celular (PWA)
 
+### Fase 2 (concluída)
+
+- [x] Objetivos financeiros ligados ao saldo de uma conta
+- [x] Relatórios por período com exportação (CSV, Excel e PDF)
+
 ### Próximas fases
 
-- Objetivos financeiros
-- Relatórios com exportação (CSV, XLSX, PDF)
 - Personalização de aparência e preferências
 - Pontos de restauração (backup e restauração dos dados)
 
@@ -78,8 +81,10 @@ julius/
 ├── src/
 │   ├── components/       # Componentes reutilizáveis de interface
 │   ├── features/         # Módulos por funcionalidade: telas, consultas e regras
-│   │                     # (accounts, cards, categories, dashboard, transactions, auth)
+│   │                     # (accounts, auth, cards, categories, dashboard, goals,
+│   │                     # reports, settings, sharing, transactions)
 │   ├── lib/              # Utilitários (cliente Supabase, dinheiro, datas)
+│   ├── pages/            # Telas que não pertencem a uma funcionalidade (ex.: Mais)
 │   └── types/            # Tipos compartilhados
 └── supabase/
     └── migrations/       # Scripts SQL do banco, em ordem

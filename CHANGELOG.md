@@ -29,6 +29,10 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ### Adicionado
 
+- Objetivos com progresso pelo saldo de uma conta e quanto guardar por mês até a data.
+- Relatórios por período: despesas/receitas por categoria, receitas × despesas mês a mês, extrato de conta (com saldo linha a linha) ou de cartão, e histórico de faturas.
+- Exportação dos relatórios em CSV, Excel (.xlsx) e PDF (pela impressão do navegador).
+- Aba "Mais" na navegação, com Objetivos, Relatórios, Categorias e Compartilhamento.
 - Tela de compartilhamento: compartilhar por e-mail (somente leitura), remover acesso, ver as finanças compartilhadas comigo e sair do compartilhamento.
 - Modo de visualização somente leitura, com faixa de aviso e botão para voltar às minhas finanças.
 - Alterar senha pelo menu de perfil.
