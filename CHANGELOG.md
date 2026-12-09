@@ -15,10 +15,11 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ### Melhorado
 
+- Formulário de lançamento em linhas, em tela cheia no celular, com Salvar no topo na cor do tipo, sem abrir o teclado sozinho e com "Mais informações".
+- Lista de lançamentos mostra a categoria com a principal e destaca pendentes vencidos.
 - Avisos de confirmação ao salvar e excluir, com "Desfazer" para lançamentos e pagamentos.
 - Diálogo próprio de confirmação no lugar da janela do navegador.
 - Botão Salvar fixo no rodapé dos formulários.
-- Categorias em grade de ícones e contas/cartões em botões no formulário de lançamento.
 - Busca por descrição em todos os meses e filtros por tipo, conta/cartão e categoria.
 - Roteiro de primeiros passos no dashboard.
 - Ícones desenhados na navegação e nos controles.
@@ -31,6 +32,8 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ### Adicionado
 
+- Menu no botão "+": Transferência, Receita, Despesa e Despesa no cartão.
+- Vencidas de meses anteriores no topo da lista do mês atual.
 - App instalável: ícones novos, atalhos no ícone (Novo lançamento, Lançamentos, Calendário), botão de instalar e aviso de nova versão.
 - Aviso de sem internet.
 - Dia do pagamento (migração 8): saldo e extrato contam no dia em que foi pago; orçamento e relatórios seguem a data do lançamento. Marcar como pago pergunta o dia.
