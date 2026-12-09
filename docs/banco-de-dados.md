@@ -54,6 +54,14 @@ npx supabase db push
 - Parcelados (`recurrence = 'installment'`) têm grupo, número e total de parcelas coerentes (até 120x).
 - Um lançamento não pode apontar para conta, cartão ou categoria de outro usuário (chaves estrangeiras compostas por `id` e `user_id`).
 
+## Pontos de restauração
+
+- `create_snapshot(label, origin)` guarda em `snapshots.data` (JSON) todas as contas, categorias, cartões, lançamentos e objetivos de quem chama.
+- `restore_snapshot(id)` cria antes um ponto "Antes de restaurar", apaga os dados financeiros atuais e recria os do ponto, **tudo numa única transação**: ou funciona por completo, ou nada muda.
+- Origens: `manual`, `auto` (semanal), `pre_restore` e `import` (arquivo enviado pelo usuário). São mantidos só os 8 automáticos mais recentes; manuais e importados nunca são apagados sozinhos.
+- Preferências e compartilhamentos não fazem parte do ponto de restauração.
+- O formato tem um campo `version` (hoje 1), para permitir mudanças futuras no schema.
+
 ## Regras da fatura do cartão
 
 - A fatura é identificada pelo **mês de vencimento** (`invoice_month`, sempre dia 1).

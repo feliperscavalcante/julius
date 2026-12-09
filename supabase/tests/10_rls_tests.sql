@@ -137,3 +137,51 @@ set role anon;
 select pg_temp.expect_fail('select * from credit_card_invoices', 'anon lê faturas');
 reset role;
 select 'TESTES DA MIGRAÇÃO 4 PASSARAM' as resultado;
+
+-- ---------------------------------------------------------------------
+-- Pontos de restauração (migração 6)
+-- ---------------------------------------------------------------------
+select pg_temp.as_user('44444444-4444-4444-4444-444444444444');
+set role authenticated;
+create temp table if not exists ids (k text primary key, v uuid);
+grant all on ids to authenticated;
+insert into ids values ('snap', public.create_snapshot('Antes da bagunça'));
+select pg_temp.expect_rows($$select 1 from snapshots where origin='manual' and jsonb_array_length(data->'transactions') = 8 and jsonb_array_length(data->'categories') = 14$$, 1, 'Ponto guarda todos os lançamentos e categorias');
+-- Bagunça: apaga lançamentos, cria conta nova, muda nome de categoria
+delete from transactions;
+insert into accounts (name) values ('Conta criada depois');
+update categories set name = 'Renomeada' where name = 'Mercado';
+select pg_temp.expect_rows('select * from transactions', 0, 'Bagunça feita');
+insert into ids values ('backup', public.restore_snapshot((select v from ids where k='snap')));
+select pg_temp.expect_rows('select * from transactions', 8, 'Restauração devolve os lançamentos');
+select pg_temp.expect_rows($$select * from accounts where name = 'Conta criada depois'$$, 0, 'Restauração remove o que foi criado depois');
+select pg_temp.expect_rows($$select * from categories where name = 'Mercado'$$, 1, 'Restauração desfaz a renomeação');
+select pg_temp.expect_rows($$select 1 from account_balances where account_id='aaaaaaaa-0000-0000-0000-000000000044' and balance_cents = 355000$$, 1, 'Saldo volta ao valor de antes');
+select pg_temp.expect_rows($$select * from snapshots where origin='pre_restore'$$, 1, 'Cópia "antes de restaurar" criada automaticamente');
+-- Desfazer a restauração usando a cópia automática
+select public.restore_snapshot((select v from ids where k='backup'));
+select pg_temp.expect_rows($$select * from accounts where name = 'Conta criada depois'$$, 1, 'Dá para desfazer a restauração');
+-- Importado de outro usuário: user_id é reescrito para quem restaura
+insert into snapshots (label, origin, data)
+select 'Importado', 'import', jsonb_set(data, '{accounts}', (
+  select jsonb_agg(e || '{"user_id":"11111111-1111-1111-1111-111111111111"}') from jsonb_array_elements(data->'accounts') e))
+from snapshots where id = (select v from ids where k='snap');
+select public.restore_snapshot((select id from snapshots where origin='import'));
+select pg_temp.expect_rows($$select * from accounts where user_id <> '44444444-4444-4444-4444-444444444444'$$, 0, 'Importação grava tudo no usuário atual');
+reset role;
+-- Outro usuário não consegue restaurar o ponto de ninguém
+select pg_temp.as_user('33333333-3333-3333-3333-333333333333');
+set role authenticated;
+select pg_temp.expect_fail($$select public.restore_snapshot('$$ || (select v from ids where k='snap') || $$')$$, 'Intruso restaura ponto alheio');
+reset role;
+set role anon;
+select pg_temp.expect_fail($$select public.create_snapshot('x')$$, 'anon cria ponto');
+reset role;
+-- Limpeza: mantém só 8 automáticos
+select pg_temp.as_user('44444444-4444-4444-4444-444444444444');
+set role authenticated;
+select public.create_snapshot('auto ' || g, 'auto') from generate_series(1, 12) g;
+select pg_temp.expect_rows($$select * from snapshots where origin in ('auto','pre_restore')$$, 8, 'Guarda só os 8 automáticos mais recentes');
+select pg_temp.expect_rows($$select * from snapshots where origin in ('manual','import')$$, 2, 'Manuais e importados nunca são apagados sozinhos');
+reset role;
+select 'TESTES DA MIGRAÇÃO 6 PASSARAM' as resultado;
