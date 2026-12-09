@@ -18,8 +18,8 @@ interface PendingConfirm extends ConfirmOptions {
 }
 
 const TONE_STYLES = {
-  success: 'bg-slate-900 text-white',
-  info: 'bg-slate-900 text-white',
+  success: 'bg-ink text-white',
+  info: 'bg-ink text-white',
   error: 'bg-red-700 text-white',
 } as const
 
@@ -112,7 +112,7 @@ function ConfirmDialog({ options, onResult }: { options: ConfirmOptions; onResul
 
   return (
     <div className="fixed inset-0 z-[70] flex items-end justify-center p-4 sm:items-center">
-      <button aria-label="Cancelar" className="absolute inset-0 bg-slate-900/50" onClick={() => onResult(false)} />
+      <button aria-label="Cancelar" className="absolute inset-0 bg-black/55" onClick={() => onResult(false)} />
       <div
         role="alertdialog"
         aria-modal="true"

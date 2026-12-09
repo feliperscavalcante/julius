@@ -201,7 +201,7 @@ export function Modal({
   // Portal: o modal fica acima de tudo, mesmo quando aberto de dentro do cabeçalho
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
-      <button aria-label="Fechar" className="absolute inset-0 bg-slate-900/40" onClick={onClose} />
+      <button aria-label="Fechar" className="absolute inset-0 bg-black/50" onClick={onClose} />
       <div
         role="dialog"
         aria-modal="true"

@@ -4,6 +4,7 @@ import { setMoneyHidden } from '../../lib/money'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../auth/AuthContext'
 import { SettingsContext, type Settings } from './SettingsContext'
+import { applyTheme, cacheAppearance, DEFAULT_ACCENT, readCachedAppearance, type ThemePreference } from './theme'
 
 const LOCAL_KEY = 'julius:ocultar-valores'
 
@@ -32,6 +33,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth()
   const qc = useQueryClient()
   const [hideValues, setHideValuesState] = useState(readLocal)
+  const [appearance, setAppearance] = useState(readCachedAppearance)
 
   const remote = useQuery({
     queryKey: ['settings', user?.id],
@@ -39,7 +41,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('user_settings')
-        .select('hide_values')
+        .select('hide_values, theme, accent_color')
         .eq('user_id', user!.id)
         .maybeSingle()
       if (error) throw error
@@ -52,8 +54,23 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     if (remote.data) {
       setHideValuesState(remote.data.hide_values)
       writeLocal(remote.data.hide_values)
+      setAppearance({
+        theme: (remote.data.theme as ThemePreference) ?? 'system',
+        accent: remote.data.accent_color ?? DEFAULT_ACCENT.hex,
+      })
     }
   }, [remote.data])
+
+  // Aplica tema e cor; no modo "sistema", acompanha a troca de tema do aparelho
+  useEffect(() => {
+    applyTheme(appearance.theme, appearance.accent)
+    cacheAppearance(appearance.theme, appearance.accent)
+    if (appearance.theme !== 'system') return
+    const media = window.matchMedia?.('(prefers-color-scheme: dark)')
+    const onChange = () => applyTheme('system', appearance.accent)
+    media?.addEventListener('change', onChange)
+    return () => media?.removeEventListener('change', onChange)
+  }, [appearance])
 
   // Aplica antes de renderizar os filhos
   setMoneyHidden(hideValues)
@@ -69,7 +86,30 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     [user, qc],
   )
 
-  const value = useMemo<Settings>(() => ({ hideValues, setHideValues }), [hideValues, setHideValues])
+  const saveAppearance = useCallback(
+    async (next: { theme: ThemePreference; accent: string }) => {
+      setAppearance(next)
+      if (!user) return
+      await supabase
+        .from('user_settings')
+        .update({ theme: next.theme, accent_color: next.accent })
+        .eq('user_id', user.id)
+      void qc.invalidateQueries({ queryKey: ['settings'] })
+    },
+    [user, qc],
+  )
+
+  const value = useMemo<Settings>(
+    () => ({
+      hideValues,
+      setHideValues,
+      theme: appearance.theme,
+      accent: appearance.accent,
+      setTheme: (theme) => saveAppearance({ ...appearance, theme }),
+      setAccent: (accent) => saveAppearance({ ...appearance, accent }),
+    }),
+    [hideValues, setHideValues, appearance, saveAppearance],
+  )
 
   return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>
 }

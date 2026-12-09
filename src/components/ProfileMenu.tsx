@@ -1,4 +1,4 @@
-import { EyeOff, KeyRound, LogOut, Users } from 'lucide-react'
+import { EyeOff, KeyRound, LogOut, Palette, Users } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../features/auth/AuthContext'
@@ -87,6 +87,17 @@ export default function ProfileMenu() {
             >
               <Users aria-hidden="true" size={18} />
               Compartilhamento
+            </button>
+            <button
+              role="menuitem"
+              onClick={() => {
+                setOpen(false)
+                navigate('/preferencias')
+              }}
+              className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-slate-700 hover:bg-slate-50"
+            >
+              <Palette aria-hidden="true" size={18} />
+              Preferências
             </button>
             <button
               role="menuitem"

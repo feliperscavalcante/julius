@@ -1,9 +1,16 @@
 import { createContext, useContext } from 'react'
 
+import type { ThemePreference } from './theme'
+
 export interface Settings {
   /** Mostra "R$ •••••" no lugar dos valores (útil em público) */
   hideValues: boolean
   setHideValues: (value: boolean) => Promise<void>
+  theme: ThemePreference
+  setTheme: (value: ThemePreference) => Promise<void>
+  /** Cor de destaque em hexadecimal (tom 700) */
+  accent: string
+  setAccent: (hex: string) => Promise<void>
 }
 
 export const SettingsContext = createContext<Settings | null>(null)
