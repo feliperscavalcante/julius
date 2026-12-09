@@ -13,6 +13,16 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ### Melhorado
 
+- Avisos de confirmação ao salvar e excluir, com "Desfazer" para lançamentos e pagamentos.
+- Diálogo próprio de confirmação no lugar da janela do navegador.
+- Botão Salvar fixo no rodapé dos formulários.
+- Categorias em grade de ícones e contas/cartões em botões no formulário de lançamento.
+- Busca por descrição em todos os meses e filtros por tipo, conta/cartão e categoria.
+- Roteiro de primeiros passos no dashboard.
+- Ícones desenhados na navegação e nos controles.
+- Menu de perfil no cabeçalho.
+- Sugestões de descrição com a categoria usada antes.
+- Opção de ocultar valores, salva na conta.
 - Troca de abas instantânea: dados principais pré-carregados em paralelo após o login e mantidos em cache por 5 minutos.
 - Esqueleto de carregamento no lugar do texto "Carregando...".
 - Cabeçalho sem efeito de desfoque, mais leve em celulares.

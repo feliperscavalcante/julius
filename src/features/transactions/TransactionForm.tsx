@@ -12,13 +12,15 @@ import { useCategories } from '../categories/api'
 import { useFeedback } from '../../components/feedback/FeedbackContext'
 import { CategoryPicker, ChipPicker, type SourceOption } from '../../components/pickers'
 import {
+  type SeriesScope,
   useCreateTransactions,
   useDeleteTransaction,
+  useDescriptionHistory,
   useRestoreTransactions,
   useUpdateTransaction,
-  type SeriesScope,
 } from './api'
 import { buildSeries, FIXED_MONTHS_AHEAD } from './series'
+import { suggestDescriptions, type Suggestion } from './suggestions'
 
 type FormKind = 'expense' | 'income' | 'transfer'
 
@@ -99,6 +101,20 @@ export default function TransactionForm({ transaction, defaultDate, defaultCardI
     : []
 
   const inSeries = !!transaction?.recurrence_group_id
+  // Sugestões de descrição a partir do histórico (só em lançamentos novos)
+  const history = useDescriptionHistory()
+  const [showSuggestions, setShowSuggestions] = useState(false)
+  const categoryById = new Map((categories.data ?? []).map((c) => [c.id, c]))
+  const suggestions = editing || kind === 'transfer' ? [] : suggestDescriptions(history.data ?? [], description, kind)
+
+  function pickSuggestion(s: Suggestion) {
+    setDescription(s.description)
+    setShowSuggestions(false)
+    const category = s.category_id ? categoryById.get(s.category_id) : undefined
+    // Só preenche a categoria se o usuário ainda não escolheu uma
+    if (!categoryId && category && !category.archived && category.kind === kind) setCategoryId(category.id)
+  }
+
   const pickerCategories = (categories.data ?? []).filter(
     (c) => c.kind === kind && (!c.archived || c.id === transaction?.category_id),
   )
@@ -241,15 +257,55 @@ export default function TransactionForm({ transaction, defaultDate, defaultCardI
           value={amount}
           onChange={setAmount}
         />
-        <TextField
-          id="tx-description"
-          label="Descrição"
-          maxLength={120}
-          required={kind !== 'transfer'}
-          placeholder={kind === 'transfer' ? 'Transferência' : 'Ex.: Feira do mês'}
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-        />
+        <div className="relative">
+          <TextField
+            id="tx-description"
+            label="Descrição"
+            maxLength={120}
+            required={kind !== 'transfer'}
+            autoComplete="off"
+            placeholder={kind === 'transfer' ? 'Transferência' : 'Ex.: Feira do mês'}
+            value={description}
+            onChange={(e) => {
+              setDescription(e.target.value)
+              setShowSuggestions(true)
+            }}
+            onFocus={() => setShowSuggestions(true)}
+            onBlur={() => setShowSuggestions(false)}
+            aria-autocomplete="list"
+            aria-controls="tx-description-suggestions"
+          />
+          {showSuggestions && suggestions.length > 0 && (
+            <ul
+              id="tx-description-suggestions"
+              role="listbox"
+              aria-label="Sugestões de descrição"
+              className="absolute inset-x-0 top-full z-10 mt-1 overflow-hidden rounded-xl bg-white shadow-lg ring-1 ring-slate-200"
+            >
+              {suggestions.map((s) => {
+                const category = s.category_id ? categoryById.get(s.category_id) : undefined
+                return (
+                  <li key={s.description} role="option" aria-selected="false">
+                    <button
+                      type="button"
+                      // onMouseDown evita que o campo perca o foco antes do clique
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => pickSuggestion(s)}
+                      className="flex w-full items-center gap-3 px-3 py-2.5 text-left hover:bg-slate-50"
+                    >
+                      <span className="min-w-0 flex-1 truncate text-sm">{s.description}</span>
+                      {category && (
+                        <span className="shrink-0 text-xs text-slate-500">
+                          {category.icon} {category.name}
+                        </span>
+                      )}
+                    </button>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+        </div>
         <TextField
           id="tx-date"
           label="Data"

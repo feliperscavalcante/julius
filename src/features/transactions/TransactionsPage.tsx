@@ -109,7 +109,7 @@ export default function TransactionsPage() {
           <input
             type="search"
             aria-label="Buscar lançamentos pela descrição"
-            placeholder="Buscar em todos os meses"
+            placeholder="Buscar lançamentos"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="h-11 w-full rounded-xl border border-slate-300 bg-white pr-3 pl-10 text-base outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100"

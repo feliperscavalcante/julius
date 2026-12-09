@@ -5,6 +5,7 @@ import { supabase } from '../../lib/supabase'
 import type { NewTransaction, Transaction } from '../../types/database'
 import { useAuth } from '../auth/AuthContext'
 import { escapeLike } from './filters'
+import type { HistoryItem } from './suggestions'
 
 /** Em séries (fixos e parcelados): só este lançamento ou este e os seguintes. */
 export type SeriesScope = 'one' | 'future'
@@ -164,5 +165,25 @@ export function useRestoreTransactions() {
   return useMutation({
     mutationFn: async (rows: Transaction[]) => throwIfError(await supabase.from('transactions').insert(rows)),
     onSuccess: invalidate,
+  })
+}
+
+/** Últimos 500 lançamentos (só os campos usados nas sugestões). */
+export function useDescriptionHistory() {
+  const { user } = useAuth()
+  return useQuery({
+    queryKey: ['transactions', user?.id, 'history'],
+    enabled: !!user,
+    staleTime: 10 * 60_000,
+    queryFn: async () =>
+      throwIfError(
+        await supabase
+          .from('transactions')
+          .select('description, kind, category_id, date')
+          .eq('user_id', user!.id)
+          .in('kind', ['income', 'expense'])
+          .order('date', { ascending: false })
+          .limit(500),
+      ) as HistoryItem[],
   })
 }

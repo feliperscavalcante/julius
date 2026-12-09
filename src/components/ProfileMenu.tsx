@@ -81,7 +81,9 @@ export default function ProfileMenu() {
             >
               <Users aria-hidden="true" size={18} />
               Compartilhamento
-              <span className="ml-auto rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold">em breve</span>
+              <span className="ml-auto rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap">
+                em breve
+              </span>
             </button>
             <button
               role="menuitem"
