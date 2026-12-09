@@ -89,3 +89,27 @@ delete from shares;
 select pg_temp.expect_rows('select * from transactions', 0, 'Após sair, Rayanne não vê mais nada do Felipe');
 reset role;
 select 'TODOS OS TESTES PASSARAM' as resultado;
+
+-- ---------------------------------------------------------------------
+-- Categorias padrão e saldos (migração 3)
+-- ---------------------------------------------------------------------
+insert into auth.users (id, email) values ('44444444-4444-4444-4444-444444444444','novo@x.com');
+select pg_temp.as_user('44444444-4444-4444-4444-444444444444');
+set role authenticated;
+select pg_temp.expect_rows('select * from categories', 14, 'Novo usuário recebe 14 categorias padrão');
+insert into accounts (id, name, initial_balance_cents) values ('aaaaaaaa-0000-0000-0000-000000000044','Conta',100000), ('aaaaaaaa-0000-0000-0000-000000000045','Poupança',0);
+insert into transactions (kind, description, amount_cents, date, account_id) values ('income','Salário',500000,'2026-12-05','aaaaaaaa-0000-0000-0000-000000000044');
+insert into transactions (kind, description, amount_cents, date, account_id) values ('expense','Aluguel',150000,'2026-12-06','aaaaaaaa-0000-0000-0000-000000000044');
+insert into transactions (kind, description, amount_cents, date, account_id, paid) values ('expense','Luz pendente',20000,'2026-12-20','aaaaaaaa-0000-0000-0000-000000000044', false);
+insert into transactions (kind, description, amount_cents, date, account_id, transfer_account_id) values ('transfer','Guardar',50000,'2026-12-07','aaaaaaaa-0000-0000-0000-000000000044','aaaaaaaa-0000-0000-0000-000000000045');
+select pg_temp.expect_rows($$select 1 from account_balances where account_id='aaaaaaaa-0000-0000-0000-000000000044' and balance_cents = 400000$$, 1, 'Saldo da conta = 1000 + 5000 - 1500 - 500 (pendente fora)');
+select pg_temp.expect_rows($$select 1 from account_balances where account_id='aaaaaaaa-0000-0000-0000-000000000045' and balance_cents = 50000$$, 1, 'Saldo da poupança recebe a transferência');
+reset role;
+select pg_temp.as_user('33333333-3333-3333-3333-333333333333');
+set role authenticated;
+select pg_temp.expect_rows('select * from account_balances', 0, 'Intruso não vê saldos alheios');
+reset role;
+set role anon;
+select pg_temp.expect_fail('select * from account_balances', 'anon lê saldos');
+reset role;
+select 'TESTES DA MIGRAÇÃO 3 PASSARAM' as resultado;

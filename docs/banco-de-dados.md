@@ -26,13 +26,14 @@ npx supabase db push
 |---|---|
 | `profiles` | Nome de exibição de cada usuário. Criado automaticamente no cadastro. |
 | `accounts` | Contas: corrente, poupança, carteira, investimento. |
-| `categories` | Categorias de receita e despesa, com subcategorias (`parent_id`). |
+| `categories` | Categorias de receita e despesa, com subcategorias (`parent_id`). 14 categorias padrão são criadas no cadastro. |
 | `credit_cards` | Cartões com limite, dia de fechamento e dia de vencimento. |
 | `transactions` | Todos os lançamentos (ver tipos abaixo). |
 | `goals` | Objetivos financeiros. |
 | `user_settings` | Tema, cor e preferências. Criado automaticamente no cadastro. |
 | `snapshots` | Pontos de restauração: cópia dos dados em JSON. |
 | `shares` | Quem pode visualizar os dados de quem. |
+| `account_balances` (view) | Saldo atual de cada conta, somando só lançamentos pagos. Respeita o RLS de quem consulta. |
 
 ### Tipos de lançamento (`transactions.kind`)
 
