@@ -7,6 +7,7 @@ import {
   ColorDot,
   ColorPicker,
   EmptyState,
+  ListSkeleton,
   Modal,
   PageHeader,
   SelectField,
@@ -38,7 +39,7 @@ export default function CardsPage() {
       <PageHeader title="Cartões" action={<Button onClick={() => setCreating(true)}>+ Novo cartão</Button>} />
 
       {cards.isLoading ? (
-        <p className="text-slate-500">Carregando...</p>
+        <ListSkeleton />
       ) : cards.error ? (
         <Alert tone="error">{dbErrorMessage(cards.error)}</Alert>
       ) : active.length === 0 && archived.length === 0 ? (

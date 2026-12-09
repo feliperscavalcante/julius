@@ -6,6 +6,7 @@ import {
   ColorDot,
   ColorPicker,
   EmptyState,
+  ListSkeleton,
   Modal,
   PageHeader,
   SegmentedControl,
@@ -42,7 +43,7 @@ export default function CategoriesPage() {
       </div>
 
       {categories.isLoading ? (
-        <p className="text-slate-500">Carregando...</p>
+        <ListSkeleton />
       ) : categories.error ? (
         <Alert tone="error">{dbErrorMessage(categories.error)}</Alert>
       ) : parents.length === 0 ? (

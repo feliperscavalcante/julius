@@ -266,3 +266,21 @@ export function ColorPicker({ value, onChange }: { value: string; onChange: (col
     </div>
   )
 }
+
+/** Esqueleto de lista exibido enquanto os dados chegam pela primeira vez. */
+export function ListSkeleton({ rows = 4 }: { rows?: number }) {
+  return (
+    <div className="rounded-2xl bg-white shadow-sm ring-1 ring-slate-200" aria-busy="true" aria-label="Carregando">
+      {Array.from({ length: rows }, (_, i) => (
+        <div key={i} className="flex animate-pulse items-center gap-3 border-b border-slate-100 px-4 py-3 last:border-0">
+          <div className="h-9 w-9 rounded-full bg-slate-200" />
+          <div className="flex-1 space-y-2">
+            <div className="h-3 w-2/5 rounded bg-slate-200" />
+            <div className="h-2.5 w-1/4 rounded bg-slate-100" />
+          </div>
+          <div className="h-3 w-16 rounded bg-slate-200" />
+        </div>
+      ))}
+    </div>
+  )
+}

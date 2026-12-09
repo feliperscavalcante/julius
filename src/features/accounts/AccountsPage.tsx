@@ -6,6 +6,7 @@ import {
   ColorDot,
   ColorPicker,
   EmptyState,
+  ListSkeleton,
   Modal,
   PageHeader,
   SelectField,
@@ -39,7 +40,7 @@ export default function AccountsPage() {
       <PageHeader title="Contas" action={<Button onClick={() => setEditing('new')}>+ Nova conta</Button>} />
 
       {accounts.isLoading ? (
-        <p className="text-slate-500">Carregando...</p>
+        <ListSkeleton />
       ) : accounts.error ? (
         <Alert tone="error">{dbErrorMessage(accounts.error)}</Alert>
       ) : active.length === 0 && archived.length === 0 ? (

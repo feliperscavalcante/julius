@@ -15,7 +15,9 @@ import HomePage from './pages/HomePage'
 
 const queryClient = new QueryClient({
   defaultOptions: {
-    queries: { staleTime: 30_000, retry: 1, refetchOnWindowFocus: true },
+    // Os dados ficam "frescos" por 5 minutos. Toda alteração feita no app
+    // já invalida o que mudou, então não há risco de ver dado desatualizado.
+    queries: { staleTime: 5 * 60_000, gcTime: 30 * 60_000, retry: 1, refetchOnWindowFocus: true },
   },
 })
 

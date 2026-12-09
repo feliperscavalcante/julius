@@ -5,6 +5,12 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ## [Não lançado]
 
+### Melhorado
+
+- Troca de abas instantânea: dados principais pré-carregados em paralelo após o login e mantidos em cache por 5 minutos.
+- Esqueleto de carregamento no lugar do texto "Carregando...".
+- Cabeçalho sem efeito de desfoque, mais leve em celulares.
+
 ### Adicionado
 
 - Estrutura inicial com Vite, React, TypeScript, Tailwind CSS e PWA.

@@ -1,6 +1,13 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Alert, Button, Card, EmptyState, PageHeader } from '../../components/ui'
+import {
+  Alert,
+  Button,
+  Card,
+  EmptyState,
+  ListSkeleton,
+  PageHeader,
+} from '../../components/ui'
 import { addMonths, firstDayOfMonth, formatDayHeading, formatMonth, todayIso } from '../../lib/dates'
 import { dbErrorMessage } from '../../lib/dbErrors'
 import { formatCents } from '../../lib/money'
@@ -95,7 +102,7 @@ export default function TransactionsPage() {
           }
         />
       ) : transactions.isLoading ? (
-        <p className="text-slate-500">Carregando...</p>
+        <ListSkeleton />
       ) : transactions.error ? (
         <Alert tone="error">{dbErrorMessage(transactions.error)}</Alert>
       ) : rows.length === 0 ? (

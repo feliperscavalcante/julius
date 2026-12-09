@@ -1,6 +1,12 @@
 import { useMemo, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
-import { Alert, Button, Card, EmptyState } from '../../components/ui'
+import {
+  Alert,
+  Button,
+  Card,
+  EmptyState,
+  ListSkeleton,
+} from '../../components/ui'
 import { addMonths, formatMonth, formatShortDate, todayIso } from '../../lib/dates'
 import { dbErrorMessage } from '../../lib/dbErrors'
 import { formatCents } from '../../lib/money'
@@ -40,7 +46,7 @@ export default function CardDetailPage() {
   const items = useInvoiceTransactions(id, month ?? '')
 
   if (cards.isSuccess && !card) return <Navigate to="/cartoes" replace />
-  if (!card || !month) return <p className="text-slate-500">Carregando...</p>
+  if (!card || !month) return <ListSkeleton rows={3} />
 
   const summary = totalsOf(month)
   const status = invoiceStatus(month, card, summary, today)
@@ -114,7 +120,7 @@ export default function CardDetailPage() {
       </Card>
 
       {items.isLoading ? (
-        <p className="text-slate-500">Carregando...</p>
+        <ListSkeleton />
       ) : items.error ? (
         <Alert tone="error">{dbErrorMessage(items.error)}</Alert>
       ) : (items.data ?? []).length === 0 ? (

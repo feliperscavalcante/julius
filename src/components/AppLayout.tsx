@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../features/auth/AuthContext'
+import { usePrefetchCoreData } from '../lib/usePrefetchCoreData'
 import { Button } from './ui'
 
 const NAV_ITEMS = [
@@ -12,10 +13,11 @@ const NAV_ITEMS = [
 
 export default function AppLayout() {
   const { profile, signOut } = useAuth()
+  usePrefetchCoreData()
 
   return (
     <div className="min-h-screen pb-20 sm:pb-0">
-      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur">
+      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white">
         <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-4 px-4">
           <div className="flex items-center gap-2">
             <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="h-8 w-8" />
