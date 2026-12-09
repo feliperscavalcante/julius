@@ -1,0 +1,91 @@
+-- Teste local das políticas RLS. NÃO rode no projeto Supabase real.
+-- Uso: veja docs/banco-de-dados.md
+\set ON_ERROR_STOP 1
+-- Usuários
+insert into auth.users (id, email, raw_user_meta_data) values
+ ('11111111-1111-1111-1111-111111111111','felipe@x.com','{"display_name":"Felipe"}'),
+ ('22222222-2222-2222-2222-222222222222','rayanne@x.com','{}'),
+ ('33333333-3333-3333-3333-333333333333','intruso@x.com','{}');
+select id, display_name from public.profiles order by 1;
+select count(*) as settings from public.user_settings;
+
+create or replace function pg_temp.as_user(u uuid) returns void language plpgsql as $$
+begin perform set_config('request.jwt.claim.sub', coalesce(u::text,''), false); end $$;
+create or replace function pg_temp.expect_fail(sql text, label text) returns void language plpgsql as $$
+begin
+  begin execute sql; exception when others then raise notice 'OK (bloqueado) %: %', label, sqlerrm; return; end;
+  raise exception 'FALHA: deveria ter bloqueado: %', label;
+end $$;
+create or replace function pg_temp.expect_rows(sql text, n int, label text) returns void language plpgsql as $$
+declare c int; begin execute 'with q as ('||sql||') select count(*) from q' into c;
+  if c <> n then raise exception 'FALHA %: esperado %, veio %', label, n, c; end if;
+  raise notice 'OK %: % linha(s)', label, c; end $$;
+grant execute on all functions in schema pg_temp to authenticated, anon;
+
+-- Felipe cria dados
+select pg_temp.as_user('11111111-1111-1111-1111-111111111111');
+set role authenticated;
+insert into accounts (id, name) values ('aaaaaaaa-0000-0000-0000-000000000001','Nubank conta');
+insert into categories (id, name, kind) values ('cccccccc-0000-0000-0000-000000000001','Mercado','expense');
+insert into credit_cards (id, name, closing_day, due_day, payment_account_id) values ('dddddddd-0000-0000-0000-000000000001','Nubank',3,10,'aaaaaaaa-0000-0000-0000-000000000001');
+insert into transactions (kind, description, amount_cents, date, account_id, category_id) values ('expense','Feira',15000,'2026-12-05','aaaaaaaa-0000-0000-0000-000000000001','cccccccc-0000-0000-0000-000000000001');
+insert into transactions (kind, description, amount_cents, date, credit_card_id, invoice_month, recurrence, recurrence_group_id, installment_number, installment_total)
+ values ('expense','TV 1/3',100000,'2026-12-05','dddddddd-0000-0000-0000-000000000001','2027-01-01','installment',gen_random_uuid(),1,3);
+insert into snapshots (label, data) values ('backup', '{}');
+select pg_temp.expect_rows('select * from transactions', 2, 'Felipe vê os próprios lançamentos');
+select public.share_with_email('RAYANNE@x.com ') as compartilhou;
+reset role;
+
+-- Checagens de formato (como postgres, sem RLS)
+select pg_temp.expect_fail($$insert into transactions (user_id,kind,description,amount_cents,date,account_id,credit_card_id,invoice_month) values ('11111111-1111-1111-1111-111111111111','expense','x',1,'2026-12-01','aaaaaaaa-0000-0000-0000-000000000001','dddddddd-0000-0000-0000-000000000001','2027-01-01')$$, 'conta e cartão ao mesmo tempo');
+select pg_temp.expect_fail($$insert into transactions (user_id,kind,description,amount_cents,date,credit_card_id,invoice_month) values ('11111111-1111-1111-1111-111111111111','expense','x',1,'2026-12-01','dddddddd-0000-0000-0000-000000000001','2027-01-15')$$, 'fatura fora do dia 1');
+select pg_temp.expect_fail($$insert into transactions (user_id,kind,description,amount_cents,date,account_id) values ('11111111-1111-1111-1111-111111111111','expense','x',0,'2026-12-01','aaaaaaaa-0000-0000-0000-000000000001')$$, 'valor zero');
+select pg_temp.expect_fail($$insert into transactions (user_id,kind,description,amount_cents,date,account_id,recurrence,recurrence_group_id,installment_number,installment_total) values ('11111111-1111-1111-1111-111111111111','expense','x',1,'2026-12-01','aaaaaaaa-0000-0000-0000-000000000001','installment',gen_random_uuid(),4,3)$$, 'parcela 4 de 3');
+
+-- Rayanne (visualizadora)
+select pg_temp.as_user('22222222-2222-2222-2222-222222222222');
+set role authenticated;
+select pg_temp.expect_rows('select * from transactions', 2, 'Rayanne vê lançamentos do Felipe');
+select pg_temp.expect_rows('select * from accounts', 1, 'Rayanne vê contas do Felipe');
+select pg_temp.expect_rows('select * from snapshots', 0, 'Rayanne NÃO vê backups do Felipe');
+select pg_temp.expect_rows('select * from user_settings', 1, 'Rayanne vê só as próprias preferências');
+select pg_temp.expect_rows('select * from profiles', 2, 'Rayanne vê o próprio perfil e o do Felipe');
+select pg_temp.expect_rows($$update transactions set amount_cents = 1 returning 1$$, 0, 'Rayanne não altera lançamentos');
+select pg_temp.expect_rows($$delete from accounts returning 1$$, 0, 'Rayanne não apaga contas');
+select pg_temp.expect_fail($$insert into transactions (user_id,kind,description,amount_cents,date,account_id) values ('11111111-1111-1111-1111-111111111111','expense','x',1,'2026-12-01','aaaaaaaa-0000-0000-0000-000000000001')$$, 'Rayanne cria lançamento em nome do Felipe');
+select pg_temp.expect_fail($$insert into transactions (kind,description,amount_cents,date,account_id) values ('expense','x',1,'2026-12-01','aaaaaaaa-0000-0000-0000-000000000001')$$, 'Rayanne usa conta do Felipe no próprio lançamento');
+select pg_temp.expect_fail($$insert into shares (owner_id, viewer_id) values ('11111111-1111-1111-1111-111111111111','33333333-3333-3333-3333-333333333333')$$, 'Rayanne compartilha dados do Felipe com terceiro');
+-- Rayanne cria os próprios dados normalmente
+insert into accounts (name) values ('Conta Rayanne');
+select pg_temp.expect_rows('select * from accounts', 2, 'Rayanne vê a própria conta + a do Felipe');
+reset role;
+
+-- Felipe não vê dados da Rayanne (ela não compartilhou)
+select pg_temp.as_user('11111111-1111-1111-1111-111111111111');
+set role authenticated;
+select pg_temp.expect_rows('select * from accounts', 1, 'Felipe não vê conta da Rayanne sem compartilhamento');
+reset role;
+
+-- Intruso
+select pg_temp.as_user('33333333-3333-3333-3333-333333333333');
+set role authenticated;
+select pg_temp.expect_rows('select * from transactions', 0, 'Intruso não vê nada');
+select pg_temp.expect_rows('select * from profiles', 1, 'Intruso vê só o próprio perfil');
+select pg_temp.expect_rows($$update profiles set display_name='hack' where id='11111111-1111-1111-1111-111111111111' returning 1$$, 0, 'Intruso não altera perfil alheio');
+select pg_temp.expect_rows('select * from private.shared_owner_ids()', 0, 'Intruso: função privada não revela nada');
+reset role;
+
+-- Anônimo
+select pg_temp.as_user(null);
+set role anon;
+select pg_temp.expect_fail('select * from transactions', 'anon lê lançamentos');
+select pg_temp.expect_fail($$select public.share_with_email('a@b.com')$$, 'anon chama RPC');
+reset role;
+
+-- Rayanne sai do compartilhamento
+select pg_temp.as_user('22222222-2222-2222-2222-222222222222');
+set role authenticated;
+delete from shares;
+select pg_temp.expect_rows('select * from transactions', 0, 'Após sair, Rayanne não vê mais nada do Felipe');
+reset role;
+select 'TODOS OS TESTES PASSARAM' as resultado;
