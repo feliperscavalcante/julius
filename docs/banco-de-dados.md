@@ -56,7 +56,7 @@ npx supabase db push
 
 ## Pontos de restauração
 
-- `create_snapshot(label, origin)` guarda em `snapshots.data` (JSON) todas as contas, categorias, cartões, lançamentos e objetivos de quem chama.
+- `create_snapshot(label, origin)` guarda em `snapshots.data` (JSON) todas as contas, categorias, cartões, lançamentos, objetivos e orçamentos de quem chama.
 - `restore_snapshot(id)` cria antes um ponto "Antes de restaurar", apaga os dados financeiros atuais e recria os do ponto, **tudo numa única transação**: ou funciona por completo, ou nada muda.
 - Origens: `manual`, `auto` (semanal), `pre_restore` e `import` (arquivo enviado pelo usuário). São mantidos só os 8 automáticos mais recentes; manuais e importados nunca são apagados sozinhos.
 - Preferências e compartilhamentos não fazem parte do ponto de restauração.

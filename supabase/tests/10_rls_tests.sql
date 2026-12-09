@@ -185,3 +185,28 @@ select pg_temp.expect_rows($$select * from snapshots where origin in ('auto','pr
 select pg_temp.expect_rows($$select * from snapshots where origin in ('manual','import')$$, 2, 'Manuais e importados nunca são apagados sozinhos');
 reset role;
 select 'TESTES DA MIGRAÇÃO 6 PASSARAM' as resultado;
+
+-- ---------------------------------------------------------------------
+-- Orçamentos (migração 7)
+-- ---------------------------------------------------------------------
+insert into ids values ('cat_other', (select id from categories where user_id = '22222222-2222-2222-2222-222222222222' limit 1));
+select pg_temp.as_user('44444444-4444-4444-4444-444444444444');
+set role authenticated;
+insert into budgets (category_id, month, amount_cents)
+select id, '2026-12-01', 40000 from categories where name = 'Mercado' and kind = 'expense';
+select pg_temp.expect_fail($$insert into budgets (category_id, month, amount_cents) select id, '2026-12-01', 1 from categories where name = 'Mercado' and kind = 'expense'$$, 'Orçamento duplicado no mesmo mês');
+select pg_temp.expect_fail($$insert into budgets (category_id, month, amount_cents) select id, '2026-12-15', 1 from categories where name = 'Lazer'$$, 'Mês fora do dia 1');
+select pg_temp.expect_fail($$insert into budgets (category_id, month, amount_cents) values ((select v from ids where k = 'cat_other'), '2027-01-01', 1)$$, 'Orçamento com categoria de outra pessoa');
+insert into ids values ('snap7', public.create_snapshot('Com orçamento'));
+delete from budgets;
+select public.restore_snapshot((select v from ids where k='snap7'));
+select pg_temp.expect_rows('select * from budgets', 1, 'Ponto de restauração inclui orçamentos');
+reset role;
+select pg_temp.as_user('33333333-3333-3333-3333-333333333333');
+set role authenticated;
+select pg_temp.expect_rows('select * from budgets', 0, 'Intruso não vê orçamentos alheios');
+reset role;
+set role anon;
+select pg_temp.expect_fail('select * from budgets', 'anon lê orçamentos');
+reset role;
+select 'TESTES DA MIGRAÇÃO 7 PASSARAM' as resultado;
