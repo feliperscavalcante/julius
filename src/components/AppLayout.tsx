@@ -1,5 +1,6 @@
-import { ArrowLeftRight, CreditCard, Eye, EyeOff, House, Landmark, Tags, type LucideIcon } from 'lucide-react'
-import { NavLink, Outlet } from 'react-router-dom'
+import { ArrowLeftRight, CreditCard, Ellipsis, Eye, EyeOff, House, Landmark, type LucideIcon } from 'lucide-react'
+import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import { MORE_ITEMS } from '../pages/MorePage'
 import { usePrefetchCoreData } from '../lib/usePrefetchCoreData'
 import { useSettings } from '../features/settings/SettingsContext'
 import { useDataOwner } from '../features/sharing/DataOwnerContext'
@@ -10,11 +11,17 @@ const NAV_ITEMS: { to: string; label: string; Icon: LucideIcon; end: boolean }[]
   { to: '/lancamentos', label: 'Lançamentos', Icon: ArrowLeftRight, end: false },
   { to: '/cartoes', label: 'Cartões', Icon: CreditCard, end: false },
   { to: '/contas', label: 'Contas', Icon: Landmark, end: false },
-  { to: '/categorias', label: 'Categorias', Icon: Tags, end: false },
+  { to: '/mais', label: 'Mais', Icon: Ellipsis, end: false },
 ]
+
+/** Rotas que ficam dentro de "Mais": a aba fica destacada nelas também. */
+const MORE_PATHS = MORE_ITEMS.map((i) => i.to)
 
 export default function AppLayout() {
   usePrefetchCoreData()
+  const { pathname } = useLocation()
+  const inMore = MORE_PATHS.some((p) => pathname.startsWith(p))
+  const isActiveItem = (to: string, isActive: boolean) => isActive || (to === '/mais' && inMore)
   const { hideValues, setHideValues } = useSettings()
   const { readOnly, ownerName, ownerId, stopViewing } = useDataOwner()
 
@@ -35,7 +42,7 @@ export default function AppLayout() {
                 end={item.end}
                 className={({ isActive }) =>
                   `rounded-lg px-3 py-2 text-sm font-medium transition ${
-                    isActive ? 'bg-brand-50 text-brand-700' : 'text-slate-600 hover:bg-slate-100'
+                    isActiveItem(item.to, isActive) ? 'bg-brand-50 text-brand-700' : 'text-slate-600 hover:bg-slate-100'
                   }`
                 }
               >
@@ -90,20 +97,23 @@ export default function AppLayout() {
             end={item.end}
             className={({ isActive }) =>
               `flex h-16 flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${
-                isActive ? 'text-brand-700' : 'text-slate-500'
+                isActiveItem(item.to, isActive) ? 'text-brand-700' : 'text-slate-500'
               }`
             }
           >
-            {({ isActive }) => (
-              <>
-                <span
-                  className={`flex h-7 w-12 items-center justify-center rounded-full transition ${isActive ? 'bg-brand-100' : ''}`}
-                >
-                  <item.Icon aria-hidden="true" size={20} strokeWidth={isActive ? 2.4 : 2} />
-                </span>
-                {item.label}
-              </>
-            )}
+            {({ isActive: routeActive }) => {
+              const isActive = isActiveItem(item.to, routeActive)
+              return (
+                <>
+                  <span
+                    className={`flex h-7 w-12 items-center justify-center rounded-full transition ${isActive ? 'bg-brand-100' : ''}`}
+                  >
+                    <item.Icon aria-hidden="true" size={20} strokeWidth={isActive ? 2.4 : 2} />
+                  </span>
+                  {item.label}
+                </>
+              )
+            }}
           </NavLink>
         ))}
       </nav>
