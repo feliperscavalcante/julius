@@ -22,10 +22,10 @@ Controle de finanças pessoais com contas, cartões de crédito, faturas e dashb
 - [x] Objetivos financeiros ligados ao saldo de uma conta
 - [x] Relatórios por período com exportação (CSV, Excel e PDF)
 
-### Próximas fases
+### Fase 3 (concluída)
 
-- Personalização de aparência e preferências
-- Pontos de restauração (backup e restauração dos dados)
+- [x] Personalização: tema claro, escuro ou automático e cor de destaque
+- [x] Pontos de restauração: backup, download, importação e restauração segura
 
 ## Stack
 
@@ -81,7 +81,7 @@ julius/
 ├── src/
 │   ├── components/       # Componentes reutilizáveis de interface
 │   ├── features/         # Módulos por funcionalidade: telas, consultas e regras
-│   │                     # (accounts, auth, cards, categories, dashboard, goals,
+│   │                     # (accounts, auth, backups, cards, categories, dashboard, goals,
 │   │                     # reports, settings, sharing, transactions)
 │   ├── lib/              # Utilitários (cliente Supabase, dinheiro, datas)
 │   ├── pages/            # Telas que não pertencem a uma funcionalidade (ex.: Mais)

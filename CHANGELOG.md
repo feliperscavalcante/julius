@@ -29,6 +29,8 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ### Adicionado
 
+- Preferências: tema automático, claro ou escuro, e seis cores de destaque.
+- Pontos de restauração: criar, baixar como arquivo, importar, restaurar (com cópia automática antes e opção de desfazer) e cópia automática semanal.
 - Objetivos com progresso pelo saldo de uma conta e quanto guardar por mês até a data.
 - Relatórios por período: despesas/receitas por categoria, receitas × despesas mês a mês, extrato de conta (com saldo linha a linha) ou de cartão, e histórico de faturas.
 - Exportação dos relatórios em CSV, Excel (.xlsx) e PDF (pela impressão do navegador).

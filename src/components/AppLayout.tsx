@@ -2,6 +2,8 @@ import { ArrowLeftRight, CreditCard, Ellipsis, Eye, EyeOff, House, Landmark, typ
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { MORE_ITEMS } from './moreItems'
 import { usePrefetchCoreData } from '../lib/usePrefetchCoreData'
+import { useWeeklyAutoSnapshot } from '../features/backups/api'
+import { useAccounts } from '../features/accounts/api'
 import { useSettings } from '../features/settings/SettingsContext'
 import { useDataOwner } from '../features/sharing/DataOwnerContext'
 import ProfileMenu from './ProfileMenu'
@@ -26,6 +28,9 @@ export default function AppLayout() {
   const isActiveItem = (to: string, isActive: boolean) => isActive || (to === '/mais' && inMore)
   const { hideValues, setHideValues } = useSettings()
   const { readOnly, ownerName, ownerId, stopViewing } = useDataOwner()
+  const accounts = useAccounts()
+  // Cópia automática semanal (só dos meus dados, nunca ao ver os de outra pessoa)
+  useWeeklyAutoSnapshot(!readOnly, (accounts.data ?? []).length > 0)
 
   return (
     <div className="min-h-screen pb-20 sm:pb-0 print:pb-0">
