@@ -11,7 +11,7 @@ import {
 type ButtonVariant = 'primary' | 'secondary' | 'ghost'
 
 const buttonStyles: Record<ButtonVariant, string> = {
-  primary: 'bg-brand-700 text-white hover:bg-brand-900 disabled:bg-brand-700/50',
+  primary: 'bg-brand-700 text-white hover:brightness-110 disabled:bg-brand-700/50',
   secondary: 'bg-white text-slate-800 ring-1 ring-slate-300 hover:bg-slate-50',
   ghost: 'text-brand-700 hover:bg-brand-50',
 }

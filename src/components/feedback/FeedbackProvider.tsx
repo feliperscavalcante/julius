@@ -54,7 +54,7 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
       {children}
 
       {/* Avisos: acima da navegação inferior no celular */}
-      <div className="pointer-events-none fixed inset-x-0 bottom-36 z-[60] print:hidden flex flex-col items-center gap-2 px-4 sm:bottom-6">
+      <div className="pointer-events-none fixed inset-x-0 bottom-24 z-[60] flex flex-col items-center gap-2 px-4 print:hidden">
         {toasts.map((t) => (
           <div
             key={t.id}
@@ -156,7 +156,7 @@ function ConfirmDialog({ options, onResult }: { options: ConfirmOptions; onResul
           <button
             ref={confirmRef}
             className={`h-11 flex-1 rounded-xl text-sm font-semibold text-white ${
-              danger ? 'bg-red-600 hover:bg-red-700' : 'bg-brand-700 hover:bg-brand-900'
+              danger ? 'bg-red-600 hover:bg-red-700' : 'bg-brand-700 hover:brightness-110'
             }`}
             onClick={() => onResult(options.choices ? choice : true)}
           >

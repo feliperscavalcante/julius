@@ -50,7 +50,7 @@ export default function CardDetailPage() {
   const categoryById = new Map((categories.data ?? []).map((c) => [c.id, c]))
 
   return (
-    <section className="flex flex-col gap-4 pb-20 sm:pb-0">
+    <section className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
           <Link to="/cartoes" className="text-sm font-semibold text-brand-700">

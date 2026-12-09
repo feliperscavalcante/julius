@@ -19,7 +19,6 @@ import TransactionsPage from './features/transactions/TransactionsPage'
 // Telas menos usadas são baixadas só quando abertas, deixando a abertura do app mais leve
 const CategoriesPage = lazy(() => import('./features/categories/CategoriesPage'))
 const GoalsPage = lazy(() => import('./features/goals/GoalsPage'))
-const MorePage = lazy(() => import('./pages/MorePage'))
 const ReportsPage = lazy(() => import('./features/reports/ReportsPage'))
 const SharingPage = lazy(() => import('./features/sharing/SharingPage'))
 const PreferencesPage = lazy(() => import('./features/settings/PreferencesPage'))
@@ -52,7 +51,7 @@ function AuthGate() {
             <Route path="/contas" element={<AccountsPage />} />
             <Route path="/categorias" element={<CategoriesPage />} />
             <Route path="/objetivos" element={<GoalsPage />} />
-            <Route path="/mais" element={<MorePage />} />
+            <Route path="/mais" element={<Navigate to="/" replace />} />
             <Route path="/relatorios" element={<ReportsPage />} />
             <Route path="/preferencias" element={<PreferencesPage />} />
             <Route path="/restauracao" element={<BackupsPage />} />

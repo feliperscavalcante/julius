@@ -1,4 +1,4 @@
-import { Plus, Search, SlidersHorizontal } from 'lucide-react'
+import { Search, SlidersHorizontal } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Alert, Button, Card, EmptyState, ListSkeleton, PageHeader, SelectField } from '../../components/ui'
@@ -76,7 +76,6 @@ export default function TransactionsPage() {
   }, [rows])
 
   const hasAccounts = (accounts.data ?? []).some((a) => !a.archived)
-  const canEdit = hasAccounts && !readOnly
   const filterCount = activeFilterCount(filters)
   const narrowed = searching || filterCount > 0
 
@@ -90,16 +89,7 @@ export default function TransactionsPage() {
 
   return (
     <section>
-      <PageHeader
-        title="Lançamentos"
-        action={
-          canEdit && (
-            <span className="hidden sm:block">
-              <Button onClick={() => setEditing('new')}>+ Novo lançamento</Button>
-            </span>
-          )
-        }
-      />
+      <PageHeader title="Lançamentos" />
 
       {/* Busca e filtros */}
       <div className="mb-3 flex gap-2">
@@ -258,7 +248,7 @@ export default function TransactionsPage() {
           />
         )
       ) : (
-        <div className="flex flex-col gap-4 pb-20 sm:pb-0">
+        <div className="flex flex-col gap-4">
           {byDay.map(([day, items]) => (
             <div key={day}>
               <h2 className="mb-1 px-1 text-xs font-semibold tracking-wide text-slate-500 uppercase">
@@ -284,16 +274,6 @@ export default function TransactionsPage() {
             </div>
           ))}
         </div>
-      )}
-
-      {canEdit && (
-        <button
-          onClick={() => setEditing('new')}
-          aria-label="Novo lançamento"
-          className="fixed right-4 bottom-20 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-brand-700 text-white shadow-lg sm:hidden"
-        >
-          <Plus aria-hidden="true" size={28} />
-        </button>
       )}
 
       {editing && (
