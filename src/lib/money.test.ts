@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { centsToInput, formatCents, parseToCents, splitInstallments } from './money'
+import { centsToInput, digitsToCents, formatCents, parseToCents, splitInstallments } from './money'
 
 describe('formatCents', () => {
   it('formata em reais', () => {
@@ -50,5 +50,25 @@ describe('centsToInput', () => {
     for (const c of [0, 1, 99, 123456, -550, 100000000]) {
       expect(parseToCents(centsToInput(c))).toBe(c)
     }
+  })
+})
+
+describe('digitsToCents', () => {
+  it.each([
+    ['1', 1],
+    ['15', 15],
+    ['1500', 1500],
+    ['0,001', 1],
+    ['1.234,56', 123456],
+    ['12.345,678', 12345678],
+    ['R$ 9', 9],
+    ['000', 0],
+  ])('"%s" -> %i', (input, expected) => {
+    expect(digitsToCents(input)).toBe(expected)
+  })
+
+  it('sem dígitos vira null', () => {
+    expect(digitsToCents('')).toBeNull()
+    expect(digitsToCents('abc')).toBeNull()
   })
 })

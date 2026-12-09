@@ -2,7 +2,8 @@ import { useState, type FormEvent } from 'react'
 import { Alert, Button, Modal, SegmentedControl, SelectField, TextField, Toggle } from '../../components/ui'
 import { addMonths, formatMonth } from '../../lib/dates'
 import { dbErrorMessage } from '../../lib/dbErrors'
-import { centsToInput, formatCents, parseToCents } from '../../lib/money'
+import MoneyInput from '../../components/MoneyInput'
+import { formatCents } from '../../lib/money'
 import type { NewTransaction, RecurrenceType, Transaction } from '../../types/database'
 import { useAccounts } from '../accounts/api'
 import { useCards } from '../cards/api'
@@ -62,7 +63,7 @@ export default function TransactionForm({ transaction, defaultDate, defaultCardI
   const [kind, setKind] = useState<FormKind>(
     transaction?.kind === 'income' || transaction?.kind === 'transfer' ? transaction.kind : 'expense',
   )
-  const [amount, setAmount] = useState(transaction ? centsToInput(transaction.amount_cents) : '')
+  const [amount, setAmount] = useState<number | null>(transaction?.amount_cents ?? null)
   const [description, setDescription] = useState(transaction?.description ?? '')
   const [date, setDate] = useState(transaction?.date ?? defaultDate)
   const [source, setSource] = useState<Source>(initialSource)
@@ -91,7 +92,7 @@ export default function TransactionForm({ transaction, defaultDate, defaultCardI
     .map((c) => ({ id: c.id, label: categoryLabel(c, categories.data ?? []) }))
     .sort((a, b) => a.label.localeCompare(b.label, 'pt-BR'))
 
-  const cents = parseToCents(amount)
+  const cents = amount
   const installmentCount = Number(installments)
   const installmentPreview =
     !editing && recurrence === 'installment' && cents && installmentCount >= 2
@@ -176,16 +177,14 @@ export default function TransactionForm({ transaction, defaultDate, defaultCardI
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         {!editing && <SegmentedControl label="Tipo" value={kind} options={KIND_OPTIONS} onChange={changeKind} />}
 
-        <TextField
+        <MoneyInput
           id="tx-amount"
-          label={!editing && recurrence === 'installment' ? 'Valor total (R$)' : 'Valor (R$)'}
-          inputMode="decimal"
-          placeholder="0,00"
+          label={!editing && recurrence === 'installment' ? 'Valor total' : 'Valor'}
           required
           autoFocus={!editing}
           hint={installmentPreview ?? undefined}
           value={amount}
-          onChange={(e) => setAmount(e.target.value)}
+          onChange={setAmount}
         />
         <TextField
           id="tx-description"

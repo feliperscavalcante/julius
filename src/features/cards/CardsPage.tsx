@@ -15,7 +15,8 @@ import {
 } from '../../components/ui'
 import { formatShortDate, todayIso } from '../../lib/dates'
 import { dbErrorMessage } from '../../lib/dbErrors'
-import { centsToInput, formatCents, parseToCents } from '../../lib/money'
+import MoneyInput from '../../components/MoneyInput'
+import { formatCents } from '../../lib/money'
 import type { CreditCard } from '../../types/database'
 import { useAccounts } from '../accounts/api'
 import { invoiceKey, summarizeInvoice, useCardInvoices, useCards, useDeleteCard, useSaveCard, useSetCardArchived, usedLimit } from './api'
@@ -124,7 +125,7 @@ export function CardForm({ card, onClose, onDeleted }: { card: CreditCard | null
   const remove = useDeleteCard()
 
   const [name, setName] = useState(card?.name ?? '')
-  const [limit, setLimit] = useState(card ? centsToInput(card.limit_cents) : '')
+  const [limit, setLimit] = useState<number | null>(card?.limit_cents ?? null)
   const [closingDay, setClosingDay] = useState(String(card?.closing_day ?? ''))
   const [dueDay, setDueDay] = useState(String(card?.due_day ?? ''))
   const [paymentAccountId, setPaymentAccountId] = useState(card?.payment_account_id ?? '')
@@ -134,10 +135,9 @@ export function CardForm({ card, onClose, onDeleted }: { card: CreditCard | null
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
     setError(null)
-    const limitCents = limit.trim() ? parseToCents(limit) : 0
+    const limitCents = limit ?? 0
     const closing = Number(closingDay)
     const due = Number(dueDay)
-    if (limitCents === null || limitCents < 0) return setError('Limite inválido.')
     if (!Number.isInteger(closing) || closing < 1 || closing > 31) return setError('Dia de fechamento deve ser de 1 a 31.')
     if (!Number.isInteger(due) || due < 1 || due > 31) return setError('Dia de vencimento deve ser de 1 a 31.')
     try {
@@ -181,14 +181,7 @@ export function CardForm({ card, onClose, onDeleted }: { card: CreditCard | null
     <Modal open title={card ? 'Editar cartão' : 'Novo cartão'} onClose={onClose}>
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <TextField id="card-name" label="Nome" required maxLength={60} placeholder="Ex.: Nubank" value={name} onChange={(e) => setName(e.target.value)} />
-        <TextField
-          id="card-limit"
-          label="Limite (R$)"
-          inputMode="decimal"
-          placeholder="0,00"
-          value={limit}
-          onChange={(e) => setLimit(e.target.value)}
-        />
+        <MoneyInput id="card-limit" label="Limite" value={limit} onChange={setLimit} />
         <div className="grid grid-cols-2 gap-3">
           <TextField
             id="card-closing"

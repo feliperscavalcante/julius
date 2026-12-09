@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Alert, Button, Modal, SelectField, TextField } from '../../components/ui'
 import { formatMonth, todayIso } from '../../lib/dates'
 import { dbErrorMessage } from '../../lib/dbErrors'
-import { centsToInput, parseToCents } from '../../lib/money'
+import MoneyInput from '../../components/MoneyInput'
 import type { CreditCard, Transaction } from '../../types/database'
 import { useAccounts } from '../accounts/api'
 import { useCreateTransactions, useDeleteTransaction, useUpdateTransaction } from '../transactions/api'
@@ -25,7 +25,7 @@ export default function PaymentForm({ card, invoiceMonth, suggestedCents = 0, pa
   const remove = useDeleteTransaction()
 
   const activeAccounts = (accounts.data ?? []).filter((a) => !a.archived || a.id === payment?.account_id)
-  const [amount, setAmount] = useState(centsToInput(payment?.amount_cents ?? suggestedCents))
+  const [amount, setAmount] = useState<number | null>(payment?.amount_cents ?? (suggestedCents || null))
   const [date, setDate] = useState(payment?.date ?? todayIso())
   const [accountId, setAccountId] = useState(
     payment?.account_id ?? card.payment_account_id ?? activeAccounts[0]?.id ?? '',
@@ -35,7 +35,7 @@ export default function PaymentForm({ card, invoiceMonth, suggestedCents = 0, pa
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
     setError(null)
-    const cents = parseToCents(amount)
+    const cents = amount
     if (!cents || cents <= 0) return setError('Informe um valor maior que zero.')
     if (!accountId) return setError('Escolha a conta de onde sai o pagamento.')
 
@@ -87,15 +87,7 @@ export default function PaymentForm({ card, invoiceMonth, suggestedCents = 0, pa
         <p className="text-sm text-slate-600">
           Cartão <strong>{card.name}</strong>. O valor sai da conta escolhida e abate da fatura.
         </p>
-        <TextField
-          id="pay-amount"
-          label="Valor pago (R$)"
-          inputMode="decimal"
-          required
-          hint="Pode ser parcial."
-          value={amount}
-          onChange={(e) => setAmount(e.target.value)}
-        />
+        <MoneyInput id="pay-amount" label="Valor pago" required hint="Pode ser parcial." value={amount} onChange={setAmount} />
         <TextField id="pay-date" label="Data do pagamento" type="date" required value={date} onChange={(e) => setDate(e.target.value)} />
         <SelectField id="pay-account" label="Pago com a conta" required value={accountId} onChange={(e) => setAccountId(e.target.value)}>
           <option value="" disabled>

@@ -5,6 +5,12 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ## [Não lançado]
 
+### Corrigido
+
+- Erro de permissão ao salvar: projetos novos do Supabase exigem GRANT explícito nas tabelas (migração 5). Os testes locais agora simulam esse comportamento.
+- Campos de valor: máscara de moeda com dígitos entrando pela direita, separador de milhar e centavos automáticos, teclado numérico no celular e botão de sinal para saldo negativo.
+- Erros de carregamento agora aparecem na tela inicial com orientação, em vez de telas vazias.
+
 ### Melhorado
 
 - Troca de abas instantânea: dados principais pré-carregados em paralelo após o login e mantidos em cache por 5 minutos.

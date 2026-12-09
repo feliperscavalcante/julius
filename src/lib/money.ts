@@ -63,3 +63,17 @@ export function splitInstallments(totalCents: number, count: number): number[] {
 export function centsToInput(cents: number): string {
   return (cents / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 }
+
+/** Máximo aceito nos campos de valor: R$ 99.999.999.999,99 */
+const MAX_DIGITS = 13
+
+/**
+ * Máscara de moeda "estilo app de banco": os dígitos entram pela direita.
+ * "1" -> 1 centavo, "15" -> 15 centavos, "1500" -> R$ 15,00.
+ * Ignora tudo o que não for dígito. Retorna null quando não há dígitos.
+ */
+export function digitsToCents(text: string): number | null {
+  const digits = text.replace(/\D/g, '').replace(/^0+(?=\d)/, '')
+  if (!digits) return null
+  return Number(digits.slice(-MAX_DIGITS))
+}

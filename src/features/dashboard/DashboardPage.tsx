@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
-import { Card, EmptyState, ListSkeleton } from '../../components/ui'
+import { Alert, Card, EmptyState, ListSkeleton } from '../../components/ui'
+import { dbErrorMessage } from '../../lib/dbErrors'
 import { addDays, addMonths, firstDayOfMonth, formatMonth, formatShortDate, lastDayOfMonth, todayIso } from '../../lib/dates'
 import { formatCents } from '../../lib/money'
 import { useAccountBalances, useAccounts } from '../accounts/api'
@@ -79,6 +80,16 @@ export default function DashboardPage() {
   ].sort((a, b) => a.date.localeCompare(b.date))
 
   const loading = accounts.isLoading || balances.isLoading || monthTx.isLoading
+  const loadError = [accounts, balances, categories, cards, invoices, monthTx, history].find((q) => q.error)?.error
+
+  if (loadError) {
+    return (
+      <section className="flex flex-col gap-4">
+        <h1 className="text-2xl font-bold">Olá{profile ? `, ${profile.display_name}` : ''}!</h1>
+        <Alert tone="error">{dbErrorMessage(loadError)}</Alert>
+      </section>
+    )
+  }
 
   if (!loading && activeAccounts.length === 0) {
     return (

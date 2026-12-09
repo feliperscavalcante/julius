@@ -14,7 +14,8 @@ import {
   Toggle,
 } from '../../components/ui'
 import { dbErrorMessage } from '../../lib/dbErrors'
-import { centsToInput, formatCents, parseToCents } from '../../lib/money'
+import MoneyInput from '../../components/MoneyInput'
+import { formatCents } from '../../lib/money'
 import { ACCOUNT_TYPE_LABELS, type Account, type AccountType } from '../../types/database'
 import {
   useAccountBalances,
@@ -118,7 +119,7 @@ function AccountForm({ account, onClose }: { account: Account | null; onClose: (
 
   const [name, setName] = useState(account?.name ?? '')
   const [type, setType] = useState<AccountType>(account?.type ?? 'checking')
-  const [initial, setInitial] = useState(account ? centsToInput(account.initial_balance_cents) : '0,00')
+  const [initial, setInitial] = useState<number | null>(account?.initial_balance_cents ?? null)
   const [color, setColor] = useState(account?.color ?? '#0f766e')
   const [includeInTotal, setIncludeInTotal] = useState(account?.include_in_total ?? true)
   const [error, setError] = useState<string | null>(null)
@@ -126,11 +127,7 @@ function AccountForm({ account, onClose }: { account: Account | null; onClose: (
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
     setError(null)
-    const cents = parseToCents(initial)
-    if (cents === null) {
-      setError('Saldo inicial inválido. Use, por exemplo, 1.234,56.')
-      return
-    }
+    const cents = initial ?? 0
     try {
       await save.mutateAsync({
         id: account?.id,
@@ -177,13 +174,13 @@ function AccountForm({ account, onClose }: { account: Account | null; onClose: (
             </option>
           ))}
         </SelectField>
-        <TextField
+        <MoneyInput
           id="acc-initial"
-          label="Saldo inicial (R$)"
-          inputMode="decimal"
-          hint="Quanto havia na conta quando você começou a usar o Julius. Pode ser negativo."
+          label="Saldo inicial"
+          allowNegative
+          hint="Quanto havia na conta quando você começou a usar o Julius. Toque em + / − para saldo negativo."
           value={initial}
-          onChange={(e) => setInitial(e.target.value)}
+          onChange={setInitial}
         />
         <ColorPicker value={color} onChange={setColor} />
         <Toggle id="acc-total" label="Somar no saldo total" checked={includeInTotal} onChange={setIncludeInTotal} />
