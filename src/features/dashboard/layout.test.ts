@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DASHBOARD_BLOCKS, moveBlock, resolveLayout, toLayout } from './layout'
+import { DASHBOARD_BLOCKS, resolveLayout, toLayout } from './layout'
 
 describe('resolveLayout', () => {
   it('sem preferência usa a ordem padrão, tudo visível', () => {
@@ -18,12 +18,11 @@ describe('resolveLayout', () => {
   })
 })
 
-describe('moveBlock e toLayout', () => {
-  it('troca vizinhos e não sai dos limites', () => {
-    const r = resolveLayout(null)
-    expect(moveBlock(r, 0, -1)).toBe(r)
-    const moved = moveBlock(r, 0, 1)
-    expect(moved[0].id).toBe(r[1].id)
-    expect(toLayout(moved).order[1]).toBe(r[0].id)
+describe('toLayout', () => {
+  it('guarda ordem e ocultos', () => {
+    const r = resolveLayout({ order: ['historico'], hidden: ['mes'] })
+    const l = toLayout(r)
+    expect(l.order[0]).toBe('historico')
+    expect(l.hidden).toEqual(['mes'])
   })
 })

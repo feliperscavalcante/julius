@@ -46,12 +46,3 @@ export function resolveLayout(saved: Partial<DashboardLayout> | null | undefined
 export function toLayout(blocks: ResolvedBlock[]): DashboardLayout {
   return { order: blocks.map((b) => b.id), hidden: blocks.filter((b) => !b.visible).map((b) => b.id) }
 }
-
-/** Move o bloco `index` uma posição para cima (-1) ou para baixo (+1). */
-export function moveBlock(blocks: ResolvedBlock[], index: number, delta: -1 | 1): ResolvedBlock[] {
-  const target = index + delta
-  if (target < 0 || target >= blocks.length) return blocks
-  const next = [...blocks]
-  ;[next[index], next[target]] = [next[target], next[index]]
-  return next
-}
