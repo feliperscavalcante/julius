@@ -370,17 +370,27 @@ export default function TransactionForm({ transaction, defaultDate, defaultCardI
                 if (value && transaction && !transaction.paid && todayIso() !== date) setPaidOn(todayIso())
               }}
             />
-            {paid && kind !== 'transfer' && (
-              <TextField
-                id="tx-paid-on"
-                label={kind === 'income' ? 'Dia do recebimento' : 'Dia do pagamento'}
-                type="date"
-                required
-                value={paidOn || date}
-                onChange={(e) => setPaidOn(e.target.value === date ? '' : e.target.value)}
-                hint="Conta no saldo neste dia. Orçamento e relatórios usam a data do lançamento."
-              />
-            )}
+            {paid &&
+              kind !== 'transfer' &&
+              (paidOn ? (
+                <TextField
+                  id="tx-paid-on"
+                  label={kind === 'income' ? 'Dia do recebimento' : 'Dia do pagamento'}
+                  type="date"
+                  required
+                  value={paidOn}
+                  onChange={(e) => setPaidOn(e.target.value)}
+                  hint="Conta no saldo neste dia. Orçamento e relatórios usam a data do lançamento."
+                />
+              ) : (
+                <button
+                  type="button"
+                  className="-mt-2 self-start text-sm font-semibold text-brand-700"
+                  onClick={() => setPaidOn(todayIso())}
+                >
+                  {kind === 'income' ? 'Recebido em outro dia?' : 'Pago em outro dia?'}
+                </button>
+              ))}
           </>
         )}
 
