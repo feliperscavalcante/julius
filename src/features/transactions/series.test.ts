@@ -7,6 +7,7 @@ const base: SeriesInput['base'] = {
   amount_cents: 100000,
   date: '2027-01-31',
   paid: true,
+  paid_on: null,
   account_id: 'conta',
   transfer_account_id: null,
   credit_card_id: null,

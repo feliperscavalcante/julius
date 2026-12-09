@@ -9,7 +9,8 @@ import { summarizeInvoice, useCardInvoices, useCards } from '../cards/api'
 import { invoiceDueDate } from '../cards/invoice'
 import { useCategories } from '../categories/api'
 import { useDataOwner } from '../sharing/DataOwnerContext'
-import { useMonthTransactions, useSetPaid } from '../transactions/api'
+import { useMonthTransactions } from '../transactions/api'
+import { useTogglePaid } from '../transactions/useTogglePaid'
 import TransactionEditor from '../transactions/TransactionEditor'
 import TransactionRow from '../transactions/TransactionRow'
 import { useWhereLabel } from '../transactions/useWhereLabel'
@@ -37,7 +38,7 @@ export default function CalendarPage() {
   const cards = useCards()
   const invoices = useCardInvoices()
   const categories = useCategories()
-  const setPaid = useSetPaid()
+  const togglePaid = useTogglePaid()
   const whereLabel = useWhereLabel()
 
   // Faturas que vencem neste mês, com o que falta pagar
@@ -218,9 +219,7 @@ export default function CalendarPage() {
                       category={t.category_id ? categoryById.get(t.category_id) : undefined}
                       where={whereLabel(t)}
                       onClick={() => !readOnly && setEditing(t)}
-                      onTogglePaid={
-                        readOnly || t.credit_card_id ? undefined : () => setPaid.mutate({ id: t.id, paid: !t.paid })
-                      }
+                      onTogglePaid={readOnly || t.credit_card_id ? undefined : () => togglePaid.toggle(t)}
                     />
                   ))}
                 </ul>
@@ -237,6 +236,7 @@ export default function CalendarPage() {
           onClose={() => setEditing(null)}
         />
       )}
+      {togglePaid.dialog}
     </section>
   )
 }

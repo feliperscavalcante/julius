@@ -9,7 +9,8 @@ import type { Transaction } from '../../types/database'
 import { useAccounts } from '../accounts/api'
 import { useCards } from '../cards/api'
 import { useCategories } from '../categories/api'
-import { useMonthTransactions, useSearchTransactions, useSetPaid } from './api'
+import { useMonthTransactions, useSearchTransactions } from './api'
+import { useTogglePaid } from './useTogglePaid'
 import { useWhereLabel } from './useWhereLabel'
 import {
   activeFilterCount,
@@ -45,7 +46,7 @@ export default function TransactionsPage() {
   const accounts = useAccounts()
   const cards = useCards()
   const categories = useCategories()
-  const setPaid = useSetPaid()
+  const togglePaid = useTogglePaid()
 
   const categoryById = useMemo(() => new Map((categories.data ?? []).map((c) => [c.id, c])), [categories.data])
 
@@ -253,9 +254,7 @@ export default function TransactionsPage() {
                       category={t.category_id ? categoryById.get(t.category_id) : undefined}
                       where={whereLabel(t)}
                       onClick={() => !readOnly && setEditing(t)}
-                      onTogglePaid={
-                        readOnly || t.credit_card_id ? undefined : () => setPaid.mutate({ id: t.id, paid: !t.paid })
-                      }
+                      onTogglePaid={readOnly || t.credit_card_id ? undefined : () => togglePaid.toggle(t)}
                     />
                   ))}
                 </ul>
@@ -272,6 +271,7 @@ export default function TransactionsPage() {
           onClose={() => setEditing(null)}
         />
       )}
+      {togglePaid.dialog}
     </section>
   )
 }

@@ -1,6 +1,6 @@
 import { addDays, firstDayOfMonth, lastDayOfMonth } from '../../lib/dates'
 import type { Transaction } from '../../types/database'
-import { accountEffect } from '../reports/reports'
+import { accountEffect, paidDate } from '../reports/reports'
 
 /** Efeito de um lançamento na soma das contas incluídas no saldo total. */
 export function effectOnAccounts(t: Transaction, includedIds: Set<string>): number {
@@ -19,7 +19,7 @@ export interface MonthBalanceInput {
   /** Saldo atual das contas incluídas (soma de todos os lançamentos pagos) */
   current_cents: number
   includedIds: Set<string>
-  /** Todos os lançamentos com data a partir do 1º dia do mês (pagos ou não) */
+  /** Lançamentos com data ou pagamento a partir do 1º dia do mês */
   fromMonthStart: Transaction[]
   /** Todos os lançamentos pendentes, de qualquer data */
   unpaid: Transaction[]
@@ -45,7 +45,7 @@ export interface MonthBalances {
 
 /**
  * Saldos do mês a partir do saldo atual:
- * - realizado(d) = atual − pagos com data depois de d
+ * - realizado(d) = atual − pagos com pagamento depois de d
  * - previsto(d) = realizado(d) + pendentes até d − faturas que vencem até d
  */
 export function monthBalances(input: MonthBalanceInput): MonthBalances {
@@ -54,7 +54,9 @@ export function monthBalances(input: MonthBalanceInput): MonthBalances {
   const last = lastDayOfMonth(month)
   const tense: MonthTense = last < today ? 'past' : first > today ? 'future' : 'current'
 
-  const paid = fromMonthStart.filter((t) => t.paid).map((t) => ({ date: t.date, v: effectOnAccounts(t, includedIds) }))
+  const paid = fromMonthStart
+    .filter((t) => t.paid)
+    .map((t) => ({ date: paidDate(t), v: effectOnAccounts(t, includedIds) }))
   const pending = unpaid.map((t) => ({ date: t.date, v: effectOnAccounts(t, includedIds) }))
 
   const realized = (d: string) => current_cents - paid.filter((p) => p.date > d).reduce((s, p) => s + p.v, 0)
@@ -93,7 +95,7 @@ export function accountBalanceAt(
   today: string,
 ): number {
   const after = fromMonthStart
-    .filter((t) => t.paid && t.date > date)
+    .filter((t) => t.paid && paidDate(t) > date)
     .reduce((s, t) => s + accountEffect(t, accountId), 0)
   const realized = current_cents - after
   if (date <= today) return realized

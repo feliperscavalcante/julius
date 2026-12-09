@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Alert, Button, Modal, SegmentedControl, SelectField, TextField, Toggle } from '../../components/ui'
-import { addMonths, formatMonth } from '../../lib/dates'
+import { addMonths, formatMonth, todayIso } from '../../lib/dates'
 import { dbErrorMessage } from '../../lib/dbErrors'
 import MoneyInput from '../../components/MoneyInput'
 import { formatCents } from '../../lib/money'
@@ -82,6 +82,10 @@ export default function TransactionForm({ transaction, defaultDate, defaultCardI
   const [toAccountId, setToAccountId] = useState(transaction?.transfer_account_id ?? '')
   const [categoryId, setCategoryId] = useState(transaction?.category_id ?? '')
   const [paid, setPaid] = useState(transaction?.paid ?? true)
+  /** Dia do pagamento; vazio = o mesmo dia do lançamento */
+  const [paidOn, setPaidOn] = useState(
+    transaction?.paid_on && transaction.paid_on !== transaction.date ? transaction.paid_on : '',
+  )
   const [recurrence, setRecurrence] = useState<RecurrenceType>(transaction?.recurrence ?? 'none')
   const [installments, setInstallments] = useState('2')
   const [notes, setNotes] = useState(transaction?.notes ?? '')
@@ -168,6 +172,7 @@ export default function TransactionForm({ transaction, defaultDate, defaultCardI
       date,
       // Compras no cartão não são "pagas" uma a uma: quem paga é a fatura.
       paid: onCard ? true : paid,
+      paid_on: onCard ? date : paid ? paidOn || date : null,
       account_id: onCard ? null : sourceId,
       transfer_account_id: kind === 'transfer' ? toAccountId : null,
       credit_card_id: onCard ? sourceId : null,
@@ -354,12 +359,29 @@ export default function TransactionForm({ transaction, defaultDate, defaultCardI
         )}
 
         {!card && (
-          <Toggle
-            id="tx-paid"
-            label={kind === 'income' ? 'Recebido' : kind === 'transfer' ? 'Realizada' : 'Pago'}
-            checked={paid}
-            onChange={setPaid}
-          />
+          <>
+            <Toggle
+              id="tx-paid"
+              label={kind === 'income' ? 'Recebido' : kind === 'transfer' ? 'Realizada' : 'Pago'}
+              checked={paid}
+              onChange={(value) => {
+                setPaid(value)
+                // Ao marcar agora algo que estava pendente, sugere hoje como dia do pagamento
+                if (value && transaction && !transaction.paid && todayIso() !== date) setPaidOn(todayIso())
+              }}
+            />
+            {paid && kind !== 'transfer' && (
+              <TextField
+                id="tx-paid-on"
+                label={kind === 'income' ? 'Dia do recebimento' : 'Dia do pagamento'}
+                type="date"
+                required
+                value={paidOn || date}
+                onChange={(e) => setPaidOn(e.target.value === date ? '' : e.target.value)}
+                hint="Conta no saldo neste dia. Orçamento e relatórios usam a data do lançamento."
+              />
+            )}
+          </>
         )}
 
         {!editing && (

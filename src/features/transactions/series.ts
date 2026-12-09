@@ -34,6 +34,7 @@ export function buildSeries({ base, recurrence, installments = 1, newId }: Serie
 
   const groupId = (newId ?? (() => crypto.randomUUID()))()
   const paidAt = (i: number) => (base.credit_card_id ? true : i === 0 ? base.paid : false)
+  const paidOnAt = (i: number) => (paidAt(i) ? (i === 0 ? (base.paid_on ?? base.date) : addMonths(base.date, i)) : null)
 
   if (recurrence === 'installment') {
     if (!Number.isInteger(installments) || installments < 2 || installments > 120) {
@@ -46,6 +47,7 @@ export function buildSeries({ base, recurrence, installments = 1, newId }: Serie
       date: addMonths(base.date, i),
       invoice_month: base.invoice_month ? addMonths(base.invoice_month, i) : null,
       paid: paidAt(i),
+      paid_on: paidOnAt(i),
       recurrence: 'installment',
       recurrence_group_id: groupId,
       installment_number: i + 1,
@@ -58,6 +60,7 @@ export function buildSeries({ base, recurrence, installments = 1, newId }: Serie
     date: addMonths(base.date, i),
     invoice_month: base.invoice_month ? addMonths(base.invoice_month, i) : null,
     paid: paidAt(i),
+    paid_on: paidOnAt(i),
     recurrence: 'fixed' as const,
     recurrence_group_id: groupId,
     installment_number: null,

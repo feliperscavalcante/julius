@@ -18,6 +18,7 @@ function tx(partial: Partial<Transaction>): Transaction {
     amount_cents: 1000,
     date: '2026-12-10',
     paid: true,
+    paid_on: null,
     account_id: 'a',
     transfer_account_id: null,
     credit_card_id: null,

@@ -21,6 +21,7 @@ function tx(p: Partial<Transaction>): Transaction {
     amount_cents: 1000,
     date: '2026-12-10',
     paid: true,
+    paid_on: null,
     account_id: 'a1',
     transfer_account_id: null,
     credit_card_id: null,
@@ -109,6 +110,19 @@ describe('monthlyReport', () => {
 })
 
 describe('accountStatement', () => {
+  it('pago em outro dia entra no extrato no dia do pagamento', () => {
+    const s = accountStatement(
+      [
+        tx({ kind: 'expense', amount_cents: 9000, date: '2026-11-20', paid_on: '2026-12-09' }),
+        tx({ kind: 'expense', amount_cents: 1000, date: '2026-12-02' }),
+      ],
+      { id: 'a1', initial_balance_cents: 50000 },
+      { from: '2026-12-01', to: '2026-12-31' },
+    )
+    expect(s.opening_cents).toBe(50000)
+    expect(s.rows.map((r) => r.balance_cents)).toEqual([49000, 40000])
+  })
+
   it('efeito de cada tipo no saldo', () => {
     expect(accountEffect(tx({ kind: 'income' }), 'a1')).toBe(1000)
     expect(accountEffect(tx({ kind: 'expense' }), 'a1')).toBe(-1000)

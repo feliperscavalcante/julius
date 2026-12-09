@@ -11,6 +11,7 @@ function tx(p: Partial<Transaction>): Transaction {
     amount_cents: 1000,
     date: '2026-12-10',
     paid: true,
+    paid_on: null,
     account_id: 'a1',
     transfer_account_id: null,
     credit_card_id: null,
@@ -109,5 +110,24 @@ describe('accountBalanceAt', () => {
       tx({ date: '2027-01-06', paid: false, amount_cents: 400, account_id: 'a2' }),
     ]
     expect(accountBalanceAt('a1', 10000, [], unpaid, '2027-01-31', today)).toBe(9300)
+  })
+})
+
+describe('data de pagamento', () => {
+  const today = '2026-12-09'
+  it('conta de novembro paga em dezembro mexe no saldo em dezembro', () => {
+    const since = [tx({ date: '2026-11-20', paid_on: '2026-12-09', amount_cents: 9000 })]
+    // Fim de novembro: a conta ainda não tinha sido paga, então o saldo era maior
+    expect(accountBalanceAt('a1', 10000, since, [], '2026-11-30', today)).toBe(19000)
+    const nov = monthBalances({
+      current_cents: 10000,
+      includedIds: included,
+      fromMonthStart: since,
+      unpaid: [],
+      invoices: [],
+      month: '2026-11-01',
+      today,
+    })
+    expect(nov.now_cents).toBe(19000)
   })
 })

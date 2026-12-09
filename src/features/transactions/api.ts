@@ -135,8 +135,13 @@ export function useUpdateTransaction() {
 export function useSetPaid() {
   const invalidate = useInvalidateFinancials()
   return useMutation({
-    mutationFn: async ({ id, paid }: { id: string; paid: boolean }) =>
-      throwIfError(await supabase.from('transactions').update({ paid }).eq('id', id)),
+    mutationFn: async ({ id, paid, paid_on }: { id: string; paid: boolean; paid_on?: string }) =>
+      throwIfError(
+        await supabase
+          .from('transactions')
+          .update({ paid, paid_on: paid ? (paid_on ?? null) : null })
+          .eq('id', id),
+      ),
     onSuccess: invalidate,
   })
 }

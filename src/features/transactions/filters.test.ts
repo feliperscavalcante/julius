@@ -8,6 +8,7 @@ const base = {
   amount_cents: 100,
   date: '2026-12-01',
   paid: true,
+  paid_on: null,
   account_id: null,
   transfer_account_id: null,
   credit_card_id: null,

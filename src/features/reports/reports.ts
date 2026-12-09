@@ -165,6 +165,11 @@ export function monthlyReport(transactions: Transaction[], period: Period): Mont
 /* ------------------------------------------------------------------ */
 
 /** Efeito de um lançamento no saldo de uma conta (positivo entra, negativo sai). */
+/** Dia em que o lançamento mexeu no saldo: data do pagamento, ou a do lançamento se ainda não há. */
+export function paidDate(t: Transaction): string {
+  return t.paid ? (t.paid_on ?? t.date) : t.date
+}
+
 export function accountEffect(t: Transaction, accountId: string): number {
   if (t.kind === 'transfer') {
     if (t.transfer_account_id === accountId) return t.amount_cents
@@ -191,17 +196,18 @@ export function accountStatement(
   account: Pick<Account, 'id' | 'initial_balance_cents'>,
   period: Period,
 ): { opening_cents: number; closing_cents: number; rows: StatementRow[] } {
+  // Pagos entram no dia do pagamento; pendentes aparecem na data prevista
   const sorted = [...transactions]
-    .filter((t) => t.date <= period.to && accountEffect(t, account.id) !== 0)
-    .sort((a, b) => a.date.localeCompare(b.date) || a.created_at.localeCompare(b.created_at))
+    .filter((t) => paidDate(t) <= period.to && accountEffect(t, account.id) !== 0)
+    .sort((a, b) => paidDate(a).localeCompare(paidDate(b)) || a.created_at.localeCompare(b.created_at))
 
   let balance = account.initial_balance_cents
-  for (const t of sorted) if (t.date < period.from && t.paid) balance += accountEffect(t, account.id)
+  for (const t of sorted) if (paidDate(t) < period.from && t.paid) balance += accountEffect(t, account.id)
   const opening = balance
 
   const rows: StatementRow[] = []
   for (const t of sorted) {
-    if (t.date < period.from) continue
+    if (paidDate(t) < period.from) continue
     const effect = accountEffect(t, account.id)
     if (t.paid) balance += effect
     rows.push({ transaction: t, effect_cents: effect, balance_cents: balance })

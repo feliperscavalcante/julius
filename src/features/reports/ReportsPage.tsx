@@ -34,6 +34,7 @@ import {
   periodFor,
   type Period,
   type PeriodPreset,
+  paidDate,
 } from './reports'
 
 type Tab = 'categories' | 'monthly' | 'statement' | 'invoices'
@@ -178,7 +179,7 @@ export default function ReportsPage() {
           { label: 'Situação', type: 'text', width: 10 },
         ],
         rows: statement.rows.map((r) => [
-          r.transaction.date,
+          paidDate(r.transaction),
           r.transaction.description,
           categoryById.get(r.transaction.category_id ?? '')?.name ?? '',
           r.effect_cents,
@@ -565,7 +566,7 @@ function StatementView({
               <td className="max-w-0 px-4 py-2">
                 <span className="block truncate">{r.transaction.description}</span>
                 <span className="block truncate text-xs text-slate-500">
-                  {formatShortDate(r.transaction.date).slice(0, 5)}
+                  {formatShortDate(paidDate(r.transaction)).slice(0, 5)}
                   {categoryName(r.transaction.category_id) && ` · ${categoryName(r.transaction.category_id)}`}
                   {!r.transaction.paid && ' · pendente'}
                 </span>

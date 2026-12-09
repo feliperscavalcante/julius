@@ -210,3 +210,24 @@ set role anon;
 select pg_temp.expect_fail('select * from budgets', 'anon lê orçamentos');
 reset role;
 select 'TESTES DA MIGRAÇÃO 7 PASSARAM' as resultado;
+
+-- ---------------------------------------------------------------------
+-- Data de pagamento (migração 8)
+-- ---------------------------------------------------------------------
+select pg_temp.as_user('11111111-1111-1111-1111-111111111111');
+set role authenticated;
+select pg_temp.expect_rows($$select * from transactions where paid and paid_on is null$$, 0, 'Pagos antigos ganharam data de pagamento');
+insert into transactions (id, kind, description, amount_cents, date, paid, account_id)
+values ('eeeeeeee-0000-0000-0000-000000000008', 'expense', 'Luz de novembro', 9000, '2026-11-20', false, 'aaaaaaaa-0000-0000-0000-000000000001');
+select pg_temp.expect_rows($$select * from transactions where id = 'eeeeeeee-0000-0000-0000-000000000008' and paid_on is null$$, 1, 'Pendente fica sem data de pagamento');
+update transactions set paid = true, paid_on = '2026-12-09' where id = 'eeeeeeee-0000-0000-0000-000000000008';
+select pg_temp.expect_rows($$select * from transactions where id = 'eeeeeeee-0000-0000-0000-000000000008' and paid_on = '2026-12-09' and date = '2026-11-20'$$, 1, 'Paga em outro dia mantém a data do lançamento');
+update transactions set paid = false where id = 'eeeeeeee-0000-0000-0000-000000000008';
+select pg_temp.expect_rows($$select * from transactions where id = 'eeeeeeee-0000-0000-0000-000000000008' and paid_on is null$$, 1, 'Voltar para pendente limpa a data de pagamento');
+update transactions set paid = true where id = 'eeeeeeee-0000-0000-0000-000000000008';
+select pg_temp.expect_rows($$select * from transactions where id = 'eeeeeeee-0000-0000-0000-000000000008' and paid_on = '2026-11-20'$$, 1, 'Pago sem data usa a data do lançamento');
+insert into ids values ('snap8', public.create_snapshot('Com data de pagamento'));
+select public.restore_snapshot((select v from ids where k='snap8'));
+select pg_temp.expect_rows($$select * from transactions where id = 'eeeeeeee-0000-0000-0000-000000000008' and paid_on = '2026-11-20'$$, 1, 'Restauração preserva a data de pagamento');
+reset role;
+select 'TESTES DA MIGRAÇÃO 8 PASSARAM' as resultado;

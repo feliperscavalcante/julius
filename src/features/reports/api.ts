@@ -55,7 +55,7 @@ export function useAccountTransactionsUntil(accountId: string, to: string) {
           .select('*')
           .eq('user_id', ownerId!)
           .or(`account_id.eq.${accountId},transfer_account_id.eq.${accountId}`)
-          .lte('date', to)
+          .or(`date.lte.${to},paid_on.lte.${to}`)
           .order('date')
           .order('id')
           .range(a, b),
@@ -75,7 +75,8 @@ export function useTransactionsSince(from: string) {
           .from('transactions')
           .select('*')
           .eq('user_id', ownerId!)
-          .gte('date', from)
+          // Inclui contas antigas pagas a partir do dia (mexem no saldo do período)
+          .or(`date.gte.${from},paid_on.gte.${from}`)
           .order('date')
           .order('id')
           .range(a, b),

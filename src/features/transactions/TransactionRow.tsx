@@ -1,4 +1,5 @@
 import { ColorDot } from '../../components/ui'
+import { formatShortDate } from '../../lib/dates'
 import { formatCents } from '../../lib/money'
 import type { Category, Transaction } from '../../types/database'
 
@@ -36,6 +37,12 @@ export default function TransactionRow({ transaction: t, category, where, onClic
           <p className="truncate text-xs text-slate-500">
             {category ? `${category.name} · ` : ''}
             {where}
+            {t.paid && t.paid_on && t.paid_on !== t.date && !t.credit_card_id && (
+              <>
+                {' '}
+                · {t.kind === 'income' ? 'recebido' : 'pago'} em {formatShortDate(t.paid_on).slice(0, 5)}
+              </>
+            )}
           </p>
         </div>
         <span className={`shrink-0 font-semibold tabular-nums ${tone} ${t.paid ? '' : 'opacity-60'}`}>

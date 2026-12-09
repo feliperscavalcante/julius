@@ -53,6 +53,7 @@ export default function PaymentForm({ card, invoiceMonth, suggestedCents = 0, pa
       amount_cents: cents,
       date,
       paid: true,
+      paid_on: date,
       account_id: accountId,
       transfer_account_id: null,
       credit_card_id: card.id,

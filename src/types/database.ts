@@ -90,6 +90,8 @@ export interface Transaction {
   amount_cents: number
   date: string
   paid: boolean
+  /** Dia em que foi pago/recebido (saldos e extrato); null se pendente */
+  paid_on: string | null
   account_id: string | null
   transfer_account_id: string | null
   credit_card_id: string | null
