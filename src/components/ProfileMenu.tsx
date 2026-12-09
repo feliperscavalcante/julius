@@ -1,6 +1,8 @@
-import { EyeOff, LogOut, Users } from 'lucide-react'
+import { EyeOff, KeyRound, LogOut, Users } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../features/auth/AuthContext'
+import ChangePasswordForm from '../features/auth/ChangePasswordForm'
 import { useSettings } from '../features/settings/SettingsContext'
 
 /** Menu do usuário no cabeçalho: nome, e-mail, atalhos e sair. */
@@ -8,6 +10,8 @@ export default function ProfileMenu() {
   const { profile, user, signOut } = useAuth()
   const { hideValues, setHideValues } = useSettings()
   const [open, setOpen] = useState(false)
+  const [changingPassword, setChangingPassword] = useState(false)
+  const navigate = useNavigate()
   const ref = useRef<HTMLDivElement>(null)
 
   // Fecha ao tocar fora ou apertar Esc
@@ -75,15 +79,25 @@ export default function ProfileMenu() {
             </button>
             <button
               role="menuitem"
-              disabled
-              className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-slate-400"
-              title="Disponível em breve"
+              onClick={() => {
+                setOpen(false)
+                navigate('/compartilhamento')
+              }}
+              className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-slate-700 hover:bg-slate-50"
             >
               <Users aria-hidden="true" size={18} />
               Compartilhamento
-              <span className="ml-auto rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap">
-                em breve
-              </span>
+            </button>
+            <button
+              role="menuitem"
+              onClick={() => {
+                setOpen(false)
+                setChangingPassword(true)
+              }}
+              className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-slate-700 hover:bg-slate-50"
+            >
+              <KeyRound aria-hidden="true" size={18} />
+              Alterar senha
             </button>
             <button
               role="menuitem"
@@ -96,6 +110,7 @@ export default function ProfileMenu() {
           </div>
         </div>
       )}
+      {changingPassword && <ChangePasswordForm onClose={() => setChangingPassword(false)} />}
     </div>
   )
 }
