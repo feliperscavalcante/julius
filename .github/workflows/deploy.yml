@@ -36,6 +36,8 @@ jobs:
       - run: npm run format:check
       - run: npm run lint
       - run: npm test
+      # A função dos lembretes publicada no painel precisa estar igual ao código-fonte
+      - run: npm run check:function
       - run: npm run build
 
       - uses: actions/upload-pages-artifact@v3

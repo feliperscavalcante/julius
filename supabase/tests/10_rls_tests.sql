@@ -231,3 +231,32 @@ select public.restore_snapshot((select v from ids where k='snap8'));
 select pg_temp.expect_rows($$select * from transactions where id = 'eeeeeeee-0000-0000-0000-000000000008' and paid_on = '2026-11-20'$$, 1, 'Restauração preserva a data de pagamento');
 reset role;
 select 'TESTES DA MIGRAÇÃO 8 PASSARAM' as resultado;
+
+-- ---------------------------------------------------------------------
+-- Lembretes: aparelhos registrados (migração 9)
+-- ---------------------------------------------------------------------
+select pg_temp.as_user('11111111-1111-1111-1111-111111111111');
+set role authenticated;
+select public.register_push_subscription('https://push.exemplo/aparelho-1', 'chave', 'segredo', 'teste');
+select pg_temp.expect_rows($$select * from push_subscriptions$$, 1, 'Dono vê o próprio aparelho');
+reset role;
+select pg_temp.as_user('22222222-2222-2222-2222-222222222222');
+set role authenticated;
+select pg_temp.expect_rows($$select * from push_subscriptions$$, 0, 'Outra pessoa não vê aparelhos alheios');
+select pg_temp.expect_rows($$delete from push_subscriptions returning *$$, 0, 'Outra pessoa não apaga aparelhos alheios');
+-- Mesmo celular, outra conta: o aparelho passa para quem está logado
+select public.register_push_subscription('https://push.exemplo/aparelho-1', 'chave2', 'segredo2', 'teste');
+select pg_temp.expect_rows($$select * from push_subscriptions where p256dh = 'chave2'$$, 1, 'Aparelho passa para a nova conta');
+reset role;
+select pg_temp.as_user('11111111-1111-1111-1111-111111111111');
+set role authenticated;
+select pg_temp.expect_rows($$select * from push_subscriptions$$, 0, 'Conta anterior deixa de ver o aparelho');
+do $$ begin
+  begin
+    insert into push_subscriptions (endpoint, p256dh, auth) values ('https://push.exemplo/x', 'a', 'b');
+    raise exception 'FALHA: insert direto deveria ser negado';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+reset role;
+select 'TESTES DA MIGRAÇÃO 9 PASSARAM' as resultado;

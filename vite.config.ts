@@ -77,6 +77,8 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         // As capturas de tela só servem para a janela de instalação
         globIgnores: ['**/screenshots/**'],
+        // Notificações dos lembretes (public/push-sw.js)
+        importScripts: ['push-sw.js'],
       },
     }),
   ],

@@ -33,6 +33,7 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ### Adicionado
 
+- Lembretes de vencimento por notificação (migração 9 e função `lembretes`): resumo diário às 9h com o que vence em 2 dias, hoje ou está atrasado. Configuração em `docs/lembretes.md`.
 - Menu no botão "+": Transferência, Receita, Despesa e Despesa no cartão.
 - Vencidas de meses anteriores no topo da lista do mês atual.
 - App instalável: ícones novos, atalhos no ícone (Novo lançamento, Lançamentos, Calendário), botão de instalar e aviso de nova versão.

@@ -36,6 +36,7 @@ Controle de finanças pessoais com contas, cartões de crédito, faturas e dashb
 - [x] Resumo personalizável (mostrar, ocultar e reordenar blocos)
 - [x] Calendário mensal de lançamentos e vencimentos
 - [x] Dia do pagamento separado da data do lançamento (saldo × orçamento)
+- [x] Lembretes de vencimento por notificação ([configuração](docs/lembretes.md))
 
 ## Stack
 
