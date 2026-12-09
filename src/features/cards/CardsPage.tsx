@@ -32,8 +32,10 @@ import {
 } from './api'
 import { invoiceDueDate, invoiceStatus, relevantInvoiceMonth } from './invoice'
 import { StatusBadge } from './StatusBadge'
+import { useDataOwner } from '../sharing/DataOwnerContext'
 
 export default function CardsPage() {
+  const { readOnly } = useDataOwner()
   const cards = useCards()
   const invoices = useCardInvoices()
   const navigate = useNavigate()
@@ -47,7 +49,10 @@ export default function CardsPage() {
 
   return (
     <section>
-      <PageHeader title="Cartões" action={<Button onClick={() => setCreating(true)}>+ Novo cartão</Button>} />
+      <PageHeader
+        title="Cartões"
+        action={!readOnly && <Button onClick={() => setCreating(true)}>+ Novo cartão</Button>}
+      />
 
       {cards.isLoading ? (
         <ListSkeleton />
@@ -57,7 +62,7 @@ export default function CardsPage() {
         <EmptyState
           title="Nenhum cartão ainda"
           description="Cadastre seus cartões com o dia de fechamento e de vencimento da fatura."
-          action={<Button onClick={() => setCreating(true)}>Cadastrar cartão</Button>}
+          action={!readOnly && <Button onClick={() => setCreating(true)}>Cadastrar cartão</Button>}
         />
       ) : (
         <div className="grid gap-3 sm:grid-cols-2">

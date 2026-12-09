@@ -13,6 +13,7 @@ import UpdatePasswordPage from './features/auth/UpdatePasswordPage'
 import CategoriesPage from './features/categories/CategoriesPage'
 import DashboardPage from './features/dashboard/DashboardPage'
 import { SettingsProvider } from './features/settings/SettingsProvider'
+import { DataOwnerProvider } from './features/sharing/DataOwnerProvider'
 import TransactionsPage from './features/transactions/TransactionsPage'
 
 const queryClient = new QueryClient({
@@ -32,17 +33,19 @@ function AuthGate() {
 
   return (
     <SettingsProvider>
-      <Routes>
-        <Route element={<AppLayout />}>
-          <Route path="/" element={<DashboardPage />} />
-          <Route path="/lancamentos" element={<TransactionsPage />} />
-          <Route path="/cartoes" element={<CardsPage />} />
-          <Route path="/cartoes/:id" element={<CardDetailPage />} />
-          <Route path="/contas" element={<AccountsPage />} />
-          <Route path="/categorias" element={<CategoriesPage />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Route>
-      </Routes>
+      <DataOwnerProvider>
+        <Routes>
+          <Route element={<AppLayout />}>
+            <Route path="/" element={<DashboardPage />} />
+            <Route path="/lancamentos" element={<TransactionsPage />} />
+            <Route path="/cartoes" element={<CardsPage />} />
+            <Route path="/cartoes/:id" element={<CardDetailPage />} />
+            <Route path="/contas" element={<AccountsPage />} />
+            <Route path="/categorias" element={<CategoriesPage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Route>
+        </Routes>
+      </DataOwnerProvider>
     </SettingsProvider>
   )
 }

@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { throwIfError } from '../../lib/dbErrors'
 import { supabase } from '../../lib/supabase'
 import type { CardInvoiceTotals, CreditCard, Transaction } from '../../types/database'
-import { useAuth } from '../auth/AuthContext'
+import { useOwnerId } from '../sharing/DataOwnerContext'
 
 export type CardInput = Pick<
   CreditCard,
@@ -12,16 +12,16 @@ export type CardInput = Pick<
 }
 
 export function useCards() {
-  const { user } = useAuth()
+  const ownerId = useOwnerId()
   return useQuery({
-    queryKey: ['cards', user?.id],
-    enabled: !!user,
+    queryKey: ['cards', ownerId],
+    enabled: !!ownerId,
     queryFn: async () =>
       throwIfError(
         await supabase
           .from('credit_cards')
           .select('*')
-          .eq('user_id', user!.id)
+          .eq('user_id', ownerId!)
           .order('archived')
           .order('sort_order')
           .order('name'),
@@ -35,13 +35,13 @@ export function invoiceKey(cardId: string, invoiceMonth: string) {
 
 /** Totais de todas as faturas do usuário, indexados por cartão|mês. */
 export function useCardInvoices() {
-  const { user } = useAuth()
+  const ownerId = useOwnerId()
   return useQuery({
-    queryKey: ['invoices', user?.id],
-    enabled: !!user,
+    queryKey: ['invoices', ownerId],
+    enabled: !!ownerId,
     queryFn: async () => {
       const rows = throwIfError(
-        await supabase.from('credit_card_invoices').select('*').eq('user_id', user!.id),
+        await supabase.from('credit_card_invoices').select('*').eq('user_id', ownerId!),
       ) as CardInvoiceTotals[]
       return rows
     },
@@ -50,16 +50,16 @@ export function useCardInvoices() {
 
 /** Lançamentos de uma fatura (compras, estornos e pagamentos). */
 export function useInvoiceTransactions(cardId: string, invoiceMonth: string) {
-  const { user } = useAuth()
+  const ownerId = useOwnerId()
   return useQuery({
-    queryKey: ['transactions', user?.id, 'invoice', cardId, invoiceMonth],
-    enabled: !!user && !!cardId,
+    queryKey: ['transactions', ownerId, 'invoice', cardId, invoiceMonth],
+    enabled: !!ownerId && !!cardId,
     queryFn: async () =>
       throwIfError(
         await supabase
           .from('transactions')
           .select('*')
-          .eq('user_id', user!.id)
+          .eq('user_id', ownerId!)
           .eq('credit_card_id', cardId)
           .eq('invoice_month', invoiceMonth)
           .order('date', { ascending: false })

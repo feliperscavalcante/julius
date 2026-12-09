@@ -19,8 +19,10 @@ import MoneyInput from '../../components/MoneyInput'
 import { formatCents } from '../../lib/money'
 import { ACCOUNT_TYPE_LABELS, type Account, type AccountType } from '../../types/database'
 import { useAccountBalances, useAccounts, useDeleteAccount, useSaveAccount, useSetAccountArchived } from './api'
+import { useDataOwner } from '../sharing/DataOwnerContext'
 
 export default function AccountsPage() {
+  const { readOnly } = useDataOwner()
   const accounts = useAccounts()
   const balances = useAccountBalances()
   const [editing, setEditing] = useState<Account | 'new' | null>(null)
@@ -33,7 +35,10 @@ export default function AccountsPage() {
 
   return (
     <section>
-      <PageHeader title="Contas" action={<Button onClick={() => setEditing('new')}>+ Nova conta</Button>} />
+      <PageHeader
+        title="Contas"
+        action={!readOnly && <Button onClick={() => setEditing('new')}>+ Nova conta</Button>}
+      />
 
       {accounts.isLoading ? (
         <ListSkeleton />
@@ -43,7 +48,7 @@ export default function AccountsPage() {
         <EmptyState
           title="Nenhuma conta ainda"
           description="Cadastre sua conta corrente, poupança ou carteira para começar."
-          action={<Button onClick={() => setEditing('new')}>Criar primeira conta</Button>}
+          action={!readOnly && <Button onClick={() => setEditing('new')}>Criar primeira conta</Button>}
         />
       ) : (
         <div className="flex flex-col gap-4">
@@ -58,7 +63,12 @@ export default function AccountsPage() {
           <Card>
             <ul className="divide-y divide-slate-100">
               {active.map((a) => (
-                <AccountRow key={a.id} account={a} balance={balanceOf(a.id)} onClick={() => setEditing(a)} />
+                <AccountRow
+                  key={a.id}
+                  account={a}
+                  balance={balanceOf(a.id)}
+                  onClick={() => !readOnly && setEditing(a)}
+                />
               ))}
             </ul>
           </Card>
@@ -72,7 +82,12 @@ export default function AccountsPage() {
                 <Card className="mt-2 opacity-70">
                   <ul className="divide-y divide-slate-100">
                     {archived.map((a) => (
-                      <AccountRow key={a.id} account={a} balance={balanceOf(a.id)} onClick={() => setEditing(a)} />
+                      <AccountRow
+                        key={a.id}
+                        account={a}
+                        balance={balanceOf(a.id)}
+                        onClick={() => !readOnly && setEditing(a)}
+                      />
                     ))}
                   </ul>
                 </Card>

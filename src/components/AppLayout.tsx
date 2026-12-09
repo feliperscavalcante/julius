@@ -2,6 +2,7 @@ import { ArrowLeftRight, CreditCard, Eye, EyeOff, House, Landmark, Tags, type Lu
 import { NavLink, Outlet } from 'react-router-dom'
 import { usePrefetchCoreData } from '../lib/usePrefetchCoreData'
 import { useSettings } from '../features/settings/SettingsContext'
+import { useDataOwner } from '../features/sharing/DataOwnerContext'
 import ProfileMenu from './ProfileMenu'
 
 const NAV_ITEMS: { to: string; label: string; Icon: LucideIcon; end: boolean }[] = [
@@ -15,6 +16,7 @@ const NAV_ITEMS: { to: string; label: string; Icon: LucideIcon; end: boolean }[]
 export default function AppLayout() {
   usePrefetchCoreData()
   const { hideValues, setHideValues } = useSettings()
+  const { readOnly, ownerName, ownerId, stopViewing } = useDataOwner()
 
   return (
     <div className="min-h-screen pb-20 sm:pb-0">
@@ -58,9 +60,23 @@ export default function AppLayout() {
         </div>
       </header>
 
+      {readOnly && (
+        <div className="sticky top-14 z-10 border-b border-amber-200 bg-amber-50">
+          <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 py-2 text-sm text-amber-900">
+            <Eye aria-hidden="true" size={18} className="shrink-0" />
+            <span className="min-w-0 flex-1">
+              Vendo as finanças de <strong>{ownerName}</strong>. Somente leitura.
+            </span>
+            <button onClick={stopViewing} className="shrink-0 font-semibold underline">
+              Voltar às minhas
+            </button>
+          </div>
+        </div>
+      )}
+
       <main className="mx-auto max-w-5xl p-4">
-        {/* A chave refaz a tela ao ocultar ou mostrar os valores */}
-        <Outlet key={hideValues ? 'ocultos' : 'visiveis'} />
+        {/* A chave refaz a tela ao trocar de pessoa ou ao ocultar/mostrar valores */}
+        <Outlet key={`${ownerId}-${hideValues ? 'ocultos' : 'visiveis'}`} />
       </main>
 
       <nav

@@ -2,18 +2,18 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { throwIfError } from '../../lib/dbErrors'
 import { supabase } from '../../lib/supabase'
 import type { Category } from '../../types/database'
-import { useAuth } from '../auth/AuthContext'
+import { useOwnerId } from '../sharing/DataOwnerContext'
 
 export type CategoryInput = Pick<Category, 'name' | 'kind' | 'color' | 'icon' | 'parent_id'> & { id?: string }
 
 export function useCategories() {
-  const { user } = useAuth()
+  const ownerId = useOwnerId()
   return useQuery({
-    queryKey: ['categories', user?.id],
-    enabled: !!user,
+    queryKey: ['categories', ownerId],
+    enabled: !!ownerId,
     queryFn: async () =>
       throwIfError(
-        await supabase.from('categories').select('*').eq('user_id', user!.id).order('sort_order').order('name'),
+        await supabase.from('categories').select('*').eq('user_id', ownerId!).order('sort_order').order('name'),
       ) as Category[],
   })
 }

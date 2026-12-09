@@ -17,6 +17,7 @@ import { useFeedback } from '../../components/feedback/FeedbackContext'
 import { dbErrorMessage } from '../../lib/dbErrors'
 import type { Category, CategoryKind } from '../../types/database'
 import { useCategories, useDeleteCategory, useSaveCategory, useSetCategoryArchived } from './api'
+import { useDataOwner } from '../sharing/DataOwnerContext'
 
 const KIND_OPTIONS: { value: CategoryKind; label: string }[] = [
   { value: 'expense', label: 'Despesas' },
@@ -24,6 +25,7 @@ const KIND_OPTIONS: { value: CategoryKind; label: string }[] = [
 ]
 
 export default function CategoriesPage() {
+  const { readOnly } = useDataOwner()
   const categories = useCategories()
   const [kind, setKind] = useState<CategoryKind>('expense')
   const [editing, setEditing] = useState<Category | 'new' | null>(null)
@@ -37,7 +39,7 @@ export default function CategoriesPage() {
 
   return (
     <section>
-      <PageHeader title="Categorias" action={<Button onClick={() => setEditing('new')}>+ Nova</Button>} />
+      <PageHeader title="Categorias" action={!readOnly && <Button onClick={() => setEditing('new')}>+ Nova</Button>} />
 
       <div className="mb-4">
         <SegmentedControl label="Tipo de categoria" value={kind} options={KIND_OPTIONS} onChange={setKind} />
@@ -50,19 +52,19 @@ export default function CategoriesPage() {
       ) : parents.length === 0 ? (
         <EmptyState
           title="Nenhuma categoria"
-          action={<Button onClick={() => setEditing('new')}>Criar categoria</Button>}
+          action={!readOnly && <Button onClick={() => setEditing('new')}>Criar categoria</Button>}
         />
       ) : (
         <Card>
           <ul className="divide-y divide-slate-100">
             {parents.map((p) => (
               <li key={p.id}>
-                <CategoryRow category={p} onClick={() => setEditing(p)} />
+                <CategoryRow category={p} onClick={() => !readOnly && setEditing(p)} />
                 {childrenOf(p.id).length > 0 && (
                   <ul className="border-t border-slate-50 bg-slate-50/50">
                     {childrenOf(p.id).map((c) => (
                       <li key={c.id} className="pl-8">
-                        <CategoryRow category={c} onClick={() => setEditing(c)} />
+                        <CategoryRow category={c} onClick={() => !readOnly && setEditing(c)} />
                       </li>
                     ))}
                   </ul>

@@ -6,24 +6,25 @@ import type { NewTransaction, Transaction } from '../../types/database'
 import { useAuth } from '../auth/AuthContext'
 import { escapeLike } from './filters'
 import type { HistoryItem } from './suggestions'
+import { useOwnerId } from '../sharing/DataOwnerContext'
 
 /** Em séries (fixos e parcelados): só este lançamento ou este e os seguintes. */
 export type SeriesScope = 'one' | 'future'
 
 /** Lançamentos do usuário cuja data cai no mês informado. */
 export function useMonthTransactions(month: string) {
-  const { user } = useAuth()
+  const ownerId = useOwnerId()
   const from = firstDayOfMonth(month)
   const to = lastDayOfMonth(month)
   return useQuery({
-    queryKey: ['transactions', user?.id, from],
-    enabled: !!user,
+    queryKey: ['transactions', ownerId, from],
+    enabled: !!ownerId,
     queryFn: async () =>
       throwIfError(
         await supabase
           .from('transactions')
           .select('*')
-          .eq('user_id', user!.id)
+          .eq('user_id', ownerId!)
           .gte('date', from)
           .lte('date', to)
           .order('date', { ascending: false })
@@ -34,17 +35,17 @@ export function useMonthTransactions(month: string) {
 
 /** Busca por descrição em todos os meses (até 100 resultados, mais recentes primeiro). */
 export function useSearchTransactions(text: string) {
-  const { user } = useAuth()
+  const ownerId = useOwnerId()
   const term = text.trim()
   return useQuery({
-    queryKey: ['transactions', user?.id, 'search', term.toLowerCase()],
-    enabled: !!user && term.length >= 2,
+    queryKey: ['transactions', ownerId, 'search', term.toLowerCase()],
+    enabled: !!ownerId && term.length >= 2,
     queryFn: async () =>
       throwIfError(
         await supabase
           .from('transactions')
           .select('*')
-          .eq('user_id', user!.id)
+          .eq('user_id', ownerId!)
           .ilike('description', `%${escapeLike(term)}%`)
           .order('date', { ascending: false })
           .limit(100),
@@ -54,16 +55,16 @@ export function useSearchTransactions(text: string) {
 
 /** Lançamentos do usuário entre duas datas (inclusive). */
 export function useTransactionsRange(from: string, to: string) {
-  const { user } = useAuth()
+  const ownerId = useOwnerId()
   return useQuery({
-    queryKey: ['transactions', user?.id, 'range', from, to],
-    enabled: !!user,
+    queryKey: ['transactions', ownerId, 'range', from, to],
+    enabled: !!ownerId,
     queryFn: async () =>
       throwIfError(
         await supabase
           .from('transactions')
           .select('*')
-          .eq('user_id', user!.id)
+          .eq('user_id', ownerId!)
           .gte('date', from)
           .lte('date', to)
           .in('kind', ['income', 'expense']),

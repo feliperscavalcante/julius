@@ -19,6 +19,7 @@ import {
 } from './filters'
 import TransactionEditor from './TransactionEditor'
 import TransactionRow from './TransactionRow'
+import { useDataOwner } from '../sharing/DataOwnerContext'
 
 const KIND_OPTIONS: { value: KindFilter; label: string }[] = [
   { value: 'all', label: 'Todos' },
@@ -28,6 +29,7 @@ const KIND_OPTIONS: { value: KindFilter; label: string }[] = [
 ]
 
 export default function TransactionsPage() {
+  const { readOnly } = useDataOwner()
   const [month, setMonth] = useState(() => firstDayOfMonth(todayIso()))
   const [editing, setEditing] = useState<Transaction | 'new' | null>(null)
   const [search, setSearch] = useState('')
@@ -74,6 +76,7 @@ export default function TransactionsPage() {
   }, [rows])
 
   const hasAccounts = (accounts.data ?? []).some((a) => !a.archived)
+  const canEdit = hasAccounts && !readOnly
   const filterCount = activeFilterCount(filters)
   const narrowed = searching || filterCount > 0
 
@@ -90,7 +93,7 @@ export default function TransactionsPage() {
       <PageHeader
         title="Lançamentos"
         action={
-          hasAccounts && (
+          canEdit && (
             <span className="hidden sm:block">
               <Button onClick={() => setEditing('new')}>+ Novo lançamento</Button>
             </span>
@@ -251,7 +254,7 @@ export default function TransactionsPage() {
         ) : (
           <EmptyState
             title="Nenhum lançamento neste mês"
-            action={<Button onClick={() => setEditing('new')}>Adicionar lançamento</Button>}
+            action={!readOnly && <Button onClick={() => setEditing('new')}>Adicionar lançamento</Button>}
           />
         )
       ) : (
@@ -270,8 +273,10 @@ export default function TransactionsPage() {
                       transaction={t}
                       category={t.category_id ? categoryById.get(t.category_id) : undefined}
                       where={whereLabel(t)}
-                      onClick={() => setEditing(t)}
-                      onTogglePaid={t.credit_card_id ? undefined : () => setPaid.mutate({ id: t.id, paid: !t.paid })}
+                      onClick={() => !readOnly && setEditing(t)}
+                      onTogglePaid={
+                        readOnly || t.credit_card_id ? undefined : () => setPaid.mutate({ id: t.id, paid: !t.paid })
+                      }
                     />
                   ))}
                 </ul>
@@ -281,7 +286,7 @@ export default function TransactionsPage() {
         </div>
       )}
 
-      {hasAccounts && (
+      {canEdit && (
         <button
           onClick={() => setEditing('new')}
           aria-label="Novo lançamento"

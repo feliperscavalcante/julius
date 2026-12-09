@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { throwIfError } from '../../lib/dbErrors'
 import { supabase } from '../../lib/supabase'
 import type { Account, AccountBalance } from '../../types/database'
-import { useAuth } from '../auth/AuthContext'
+import { useOwnerId } from '../sharing/DataOwnerContext'
 
 export type AccountInput = Pick<Account, 'name' | 'type' | 'initial_balance_cents' | 'color' | 'include_in_total'> & {
   id?: string
@@ -10,16 +10,16 @@ export type AccountInput = Pick<Account, 'name' | 'type' | 'initial_balance_cent
 
 /** Contas do próprio usuário (o RLS também devolveria as compartilhadas). */
 export function useAccounts() {
-  const { user } = useAuth()
+  const ownerId = useOwnerId()
   return useQuery({
-    queryKey: ['accounts', user?.id],
-    enabled: !!user,
+    queryKey: ['accounts', ownerId],
+    enabled: !!ownerId,
     queryFn: async () =>
       throwIfError(
         await supabase
           .from('accounts')
           .select('*')
-          .eq('user_id', user!.id)
+          .eq('user_id', ownerId!)
           .order('archived')
           .order('sort_order')
           .order('name'),
@@ -28,13 +28,13 @@ export function useAccounts() {
 }
 
 export function useAccountBalances() {
-  const { user } = useAuth()
+  const ownerId = useOwnerId()
   return useQuery({
-    queryKey: ['balances', user?.id],
-    enabled: !!user,
+    queryKey: ['balances', ownerId],
+    enabled: !!ownerId,
     queryFn: async () => {
       const rows = throwIfError(
-        await supabase.from('account_balances').select('*').eq('user_id', user!.id),
+        await supabase.from('account_balances').select('*').eq('user_id', ownerId!),
       ) as AccountBalance[]
       return new Map(rows.map((r) => [r.account_id, r.balance_cents]))
     },

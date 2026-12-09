@@ -14,6 +14,7 @@ import {
 import { formatCents } from '../../lib/money'
 import { useAccountBalances, useAccounts } from '../accounts/api'
 import { useAuth } from '../auth/AuthContext'
+import { useDataOwner } from '../sharing/DataOwnerContext'
 import { invoiceKey, summarizeInvoice, useCardInvoices, useCards } from '../cards/api'
 import { invoiceDueDate, invoiceStatus, relevantInvoiceMonth } from '../cards/invoice'
 import { StatusBadge } from '../cards/StatusBadge'
@@ -29,6 +30,8 @@ const UPCOMING_DAYS = 15
 
 export default function DashboardPage() {
   const { profile } = useAuth()
+  const { readOnly, ownerName } = useDataOwner()
+  const greeting = readOnly ? `Finanças de ${ownerName}` : `Olá${profile ? `, ${profile.display_name}` : ''}!`
   const today = todayIso()
   const month = firstDayOfMonth(today)
   const historyFrom = addMonths(month, -(HISTORY_MONTHS - 1))
@@ -94,7 +97,7 @@ export default function DashboardPage() {
   if (loadError) {
     return (
       <section className="flex flex-col gap-4">
-        <h1 className="text-2xl font-bold">Olá{profile ? `, ${profile.display_name}` : ''}!</h1>
+        <h1 className="text-2xl font-bold">{greeting}</h1>
         <Alert tone="error">{dbErrorMessage(loadError)}</Alert>
       </section>
     )
@@ -103,17 +106,17 @@ export default function DashboardPage() {
   if (!loading && activeAccounts.length === 0) {
     return (
       <section className="flex flex-col gap-4">
-        <h1 className="text-2xl font-bold">Olá{profile ? `, ${profile.display_name}` : ''}!</h1>
-        <GettingStarted />
+        <h1 className="text-2xl font-bold">{greeting}</h1>
+        {!readOnly && <GettingStarted />}
       </section>
     )
   }
 
   return (
     <section className="flex flex-col gap-4">
-      <h1 className="text-2xl font-bold">Olá{profile ? `, ${profile.display_name}` : ''}!</h1>
+      <h1 className="text-2xl font-bold">{greeting}</h1>
 
-      <GettingStarted />
+      {!readOnly && <GettingStarted />}
 
       {loading ? (
         <ListSkeleton rows={3} />

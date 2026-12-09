@@ -14,8 +14,10 @@ import { CardForm } from './CardsPage'
 import { invoiceClosingDate, invoiceDueDate, invoiceStatus, relevantInvoiceMonth } from './invoice'
 import PaymentForm from './PaymentForm'
 import { StatusBadge } from './StatusBadge'
+import { useDataOwner } from '../sharing/DataOwnerContext'
 
 export default function CardDetailPage() {
+  const { readOnly } = useDataOwner()
   const { id = '' } = useParams()
   const navigate = useNavigate()
   const cards = useCards()
@@ -56,9 +58,11 @@ export default function CardDetailPage() {
           </Link>
           <h1 className="truncate text-2xl font-bold">💳 {card.name}</h1>
         </div>
-        <Button variant="secondary" onClick={() => setEditingCard(true)}>
-          Editar
-        </Button>
+        {!readOnly && (
+          <Button variant="secondary" onClick={() => setEditingCard(true)}>
+            Editar
+          </Button>
+        )}
       </div>
 
       <div className="flex items-center justify-between rounded-2xl bg-white p-2 shadow-sm ring-1 ring-slate-200">
@@ -101,16 +105,18 @@ export default function CardDetailPage() {
             </dd>
           </div>
         </dl>
-        <div className="mt-4 flex gap-2">
-          <Button className="flex-1" onClick={() => setEditing('new')}>
-            + Nova compra
-          </Button>
-          {summary.remaining_cents > 0 && (
-            <Button variant="secondary" className="flex-1" onClick={() => setPaying(true)}>
-              Pagar fatura
+        {!readOnly && (
+          <div className="mt-4 flex gap-2">
+            <Button className="flex-1" onClick={() => setEditing('new')}>
+              + Nova compra
             </Button>
-          )}
-        </div>
+            {summary.remaining_cents > 0 && (
+              <Button variant="secondary" className="flex-1" onClick={() => setPaying(true)}>
+                Pagar fatura
+              </Button>
+            )}
+          </div>
+        )}
       </Card>
 
       {items.isLoading ? (
@@ -132,7 +138,7 @@ export default function CardDetailPage() {
                     ? `Pagamento · ${accountName.get(t.account_id ?? '') ?? '?'} · ${formatShortDate(t.date)}`
                     : formatShortDate(t.date)
                 }
-                onClick={() => setEditing(t)}
+                onClick={() => !readOnly && setEditing(t)}
               />
             ))}
           </ul>
