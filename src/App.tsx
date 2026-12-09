@@ -10,8 +10,8 @@ import { AuthProvider } from './features/auth/AuthProvider'
 import LoginPage from './features/auth/LoginPage'
 import UpdatePasswordPage from './features/auth/UpdatePasswordPage'
 import CategoriesPage from './features/categories/CategoriesPage'
+import DashboardPage from './features/dashboard/DashboardPage'
 import TransactionsPage from './features/transactions/TransactionsPage'
-import HomePage from './pages/HomePage'
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -31,7 +31,7 @@ function AuthGate() {
   return (
     <Routes>
       <Route element={<AppLayout />}>
-        <Route path="/" element={<HomePage />} />
+        <Route path="/" element={<DashboardPage />} />
         <Route path="/lancamentos" element={<TransactionsPage />} />
         <Route path="/cartoes" element={<CardsPage />} />
         <Route path="/cartoes/:id" element={<CardDetailPage />} />

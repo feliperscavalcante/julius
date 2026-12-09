@@ -13,6 +13,8 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ### Adicionado
 
+- Dashboard na tela inicial: saldo atual e previsto para o fim do mês, resumo do mês, vencimentos dos próximos 15 dias, faturas, despesas por categoria e gráfico de receitas e despesas dos últimos 6 meses (com tabela).
+
 - Estrutura inicial com Vite, React, TypeScript, Tailwind CSS e PWA.
 - Utilitários de valores em centavos (formatação, leitura e divisão em parcelas) com testes.
 - Schema do banco: perfis, contas, categorias, cartões de crédito, lançamentos, objetivos, preferências e pontos de restauração.

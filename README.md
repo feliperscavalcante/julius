@@ -13,7 +13,7 @@ Controle de finanças pessoais com contas, cartões de crédito, faturas e dashb
 - [x] Categorias e subcategorias de receitas e despesas
 - [x] Lançamentos únicos, fixos e parcelados
 - [x] Cartões de crédito com fechamento, vencimento e faturas
-- [ ] Dashboard com resumo mensal e gráficos
+- [x] Dashboard com resumo mensal e gráficos
 - [ ] Compartilhamento somente leitura entre usuários
 - [ ] Instalação no celular (PWA)
 
@@ -77,9 +77,9 @@ julius/
 ├── public/               # Ícones e arquivos estáticos
 ├── src/
 │   ├── components/       # Componentes reutilizáveis de interface
-│   ├── features/         # Módulos por funcionalidade (contas, cartões...)
+│   ├── features/         # Módulos por funcionalidade: telas, consultas e regras
+│   │                     # (accounts, cards, categories, dashboard, transactions, auth)
 │   ├── lib/              # Utilitários (cliente Supabase, dinheiro, datas)
-│   ├── pages/            # Telas
 │   └── types/            # Tipos compartilhados
 └── supabase/
     └── migrations/       # Scripts SQL do banco, em ordem

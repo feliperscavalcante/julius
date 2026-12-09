@@ -1,8 +1,8 @@
 import { useAccountBalances, useAccounts } from '../features/accounts/api'
 import { useCardInvoices, useCards } from '../features/cards/api'
 import { useCategories } from '../features/categories/api'
-import { useMonthTransactions } from '../features/transactions/api'
-import { firstDayOfMonth, todayIso } from './dates'
+import { useMonthTransactions, useTransactionsRange } from '../features/transactions/api'
+import { addMonths, firstDayOfMonth, lastDayOfMonth, todayIso } from './dates'
 
 /**
  * Busca em paralelo, logo depois do login, os dados que quase toda tela usa.
@@ -15,5 +15,8 @@ export function usePrefetchCoreData() {
   useCategories()
   useCards()
   useCardInvoices()
-  useMonthTransactions(firstDayOfMonth(todayIso()))
+  const month = firstDayOfMonth(todayIso())
+  useMonthTransactions(month)
+  // Histórico do dashboard (mesma chave usada em DashboardPage)
+  useTransactionsRange(addMonths(month, -5), lastDayOfMonth(month))
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addMonths, firstDayOfMonth, formatMonth, lastDayOfMonth, toIsoDate } from './dates'
+import { addDays, addMonths, firstDayOfMonth, formatMonth, lastDayOfMonth, toIsoDate } from './dates'
 
 describe('addMonths', () => {
   it.each([
@@ -31,5 +31,13 @@ describe('formatação', () => {
 
   it('toIsoDate usa o fuso local', () => {
     expect(toIsoDate(new Date(2026, 0, 5))).toBe('2026-01-05')
+  })
+})
+
+describe('addDays', () => {
+  it('atravessa meses e anos', () => {
+    expect(addDays('2026-12-30', 3)).toBe('2027-01-02')
+    expect(addDays('2028-02-28', 1)).toBe('2028-02-29')
+    expect(addDays('2026-03-01', -1)).toBe('2026-02-28')
   })
 })

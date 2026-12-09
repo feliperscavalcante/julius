@@ -30,6 +30,25 @@ export function useMonthTransactions(month: string) {
   })
 }
 
+/** Lançamentos do usuário entre duas datas (inclusive). */
+export function useTransactionsRange(from: string, to: string) {
+  const { user } = useAuth()
+  return useQuery({
+    queryKey: ['transactions', user?.id, 'range', from, to],
+    enabled: !!user,
+    queryFn: async () =>
+      throwIfError(
+        await supabase
+          .from('transactions')
+          .select('*')
+          .eq('user_id', user!.id)
+          .gte('date', from)
+          .lte('date', to)
+          .in('kind', ['income', 'expense']),
+      ) as Transaction[],
+  })
+}
+
 function useInvalidateFinancials() {
   const qc = useQueryClient()
   return () => {

@@ -39,6 +39,12 @@ export function addMonths(iso: string, months: number): string {
   return `${y}-${pad(m)}-${pad(d)}`
 }
 
+/** Soma dias a uma data. Ex.: 2026-12-30 + 3 = 2027-01-02 */
+export function addDays(iso: string, days: number): string {
+  const { year, month, day } = parseIso(iso)
+  return toIsoDate(new Date(year, month - 1, day + days))
+}
+
 /** "2026-12-15" -> "2026-12-01" */
 export function firstDayOfMonth(iso: string): string {
   const { year, month } = parseIso(iso)
