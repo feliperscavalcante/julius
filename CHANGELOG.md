@@ -31,6 +31,11 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ### Adicionado
 
+- Calendário mensal com receitas, despesas, pendências e vencimentos de fatura de cada dia.
+- Resumo personalizável: mostrar, ocultar e reordenar blocos, salvo na conta.
+- Limite total, usado e disponível de todos os cartões (tela de cartões e resumo).
+- Despesas do mês separadas em fixas, parceladas e avulsas, com o total de parcelas a vencer.
+- Saldo final de cada conta em meses passados e previsto em meses futuros.
 - Resumo navegável por mês: saldo inicial, saldo hoje e previsto no fim do mês, com linha diária (realizado × previsto).
 - Previsto por conta, aviso de despesas pendentes, taxa de economia do mês, últimas despesas e cartão de orçamentos no resumo.
 - Orçamentos mensais por categoria (migração 7), com cópia do mês anterior e alerta ao passar de 80%.

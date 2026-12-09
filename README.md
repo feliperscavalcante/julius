@@ -27,12 +27,14 @@ Controle de finanças pessoais com contas, cartões de crédito, faturas e dashb
 - [x] Personalização: tema claro, escuro ou automático e cor de destaque
 - [x] Pontos de restauração: backup, download, importação e restauração segura
 
-### Fase 4 (em andamento)
+### Fase 4 (concluída)
 
 - [x] Menu lateral no lugar da barra do rodapé e botão "+" em todas as telas
 - [x] Orçamentos mensais por categoria, com alerta ao passar de 80%
 - [x] Resumo navegável por mês: saldo inicial, atual e previsto, previsto por conta, pendências e últimas despesas
-- [ ] Totais dos cartões, despesas fixas × parceladas, resumo configurável e calendário
+- [x] Limite total dos cartões, despesas fixas × parceladas e parcelas a vencer
+- [x] Resumo personalizável (mostrar, ocultar e reordenar blocos)
+- [x] Calendário mensal de lançamentos e vencimentos
 
 ## Stack
 
