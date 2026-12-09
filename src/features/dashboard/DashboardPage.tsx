@@ -25,11 +25,10 @@ import { useCategories } from '../categories/api'
 import { useGoals } from '../goals/api'
 import { goalProgress } from '../goals/progress'
 import { useTransactionsSince, useUnpaidTransactions } from '../reports/api'
-import { accountEffect } from '../reports/reports'
 import { useDataOwner } from '../sharing/DataOwnerContext'
 import { useMonthTransactions, useTransactionsRange } from '../transactions/api'
 import BalanceSparkline from './BalanceSparkline'
-import { monthBalances, type InvoiceDue } from './balances'
+import { accountBalanceAt, monthBalances, type InvoiceDue } from './balances'
 import CategoryBars from './CategoryBars'
 import GettingStarted from './GettingStarted'
 import IncomeExpenseChart from './IncomeExpenseChart'
@@ -113,10 +112,16 @@ export default function DashboardPage() {
   )
   const pendingTotal = pendingExpenses.reduce((s, t) => s + t.amount_cents, 0)
 
-  // Previsto por conta no fim do mês (saldo + pendentes da própria conta)
-  const projectedByAccount = (accountId: string) =>
-    (balances.data?.get(accountId) ?? 0) +
-    (unpaid.data ?? []).filter((t) => t.date <= monthEnd).reduce((s, t) => s + accountEffect(t, accountId), 0)
+  // Saldo de cada conta no fim do mês exibido (final no passado, previsto no futuro)
+  const accountAtMonthEnd = (accountId: string) =>
+    accountBalanceAt(
+      accountId,
+      balances.data?.get(accountId) ?? 0,
+      since.data ?? [],
+      unpaid.data ?? [],
+      monthEnd,
+      today,
+    )
 
   const recentExpenses = rows
     .filter((t) => t.kind === 'expense')
@@ -293,29 +298,32 @@ export default function DashboardPage() {
           <Card className="p-5">
             <div className="mb-3 flex items-baseline justify-between">
               <p className="text-sm text-slate-600">
-                Contas{!isCurrentMonth && <span className="text-xs text-slate-500"> · saldo hoje</span>}
+                Contas
+                {saldo.tense === 'past' && <span className="text-xs text-slate-500"> · saldo final</span>}
+                {saldo.tense === 'future' && <span className="text-xs text-slate-500"> · previsto no fim do mês</span>}
               </p>
               <Link to="/contas" className="text-sm font-semibold text-brand-700">
                 Ver contas →
               </Link>
             </div>
             <ul className="flex flex-col gap-2">
-              {activeAccounts.map((a) => (
-                <li key={a.id} className="flex items-center gap-3">
-                  <ColorDot color={a.color} icon="🏦" />
-                  <span className="min-w-0 flex-1 truncate text-sm font-medium">{a.name}</span>
-                  <span className="text-right tabular-nums">
-                    <span className={`block text-sm font-semibold ${tone(balances.data?.get(a.id) ?? 0)}`}>
-                      {formatCents(balances.data?.get(a.id) ?? 0)}
+              {activeAccounts.map((a) => {
+                const now = balances.data?.get(a.id) ?? 0
+                const end = accountAtMonthEnd(a.id)
+                const main = saldo.tense === 'current' ? now : end
+                return (
+                  <li key={a.id} className="flex items-center gap-3">
+                    <ColorDot color={a.color} icon="🏦" />
+                    <span className="min-w-0 flex-1 truncate text-sm font-medium">{a.name}</span>
+                    <span className="text-right tabular-nums">
+                      <span className={`block text-sm font-semibold ${tone(main)}`}>{formatCents(main)}</span>
+                      {saldo.tense === 'current' && (
+                        <span className="block text-[11px] text-slate-500">previsto {formatCents(end)}</span>
+                      )}
                     </span>
-                    {saldo.tense !== 'past' && (
-                      <span className="block text-[11px] text-slate-500">
-                        previsto {formatCents(projectedByAccount(a.id))}
-                      </span>
-                    )}
-                  </span>
-                </li>
-              ))}
+                  </li>
+                )
+              })}
             </ul>
           </Card>
 

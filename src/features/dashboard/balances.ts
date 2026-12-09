@@ -78,3 +78,24 @@ export function monthBalances(input: MonthBalanceInput): MonthBalances {
     daily,
   }
 }
+
+/**
+ * Saldo de uma conta no fim do dia `date`.
+ * Realizado: saldo atual − pagos depois da data.
+ * Previsto (date no futuro): soma também os pendentes da conta até a data.
+ */
+export function accountBalanceAt(
+  accountId: string,
+  current_cents: number,
+  fromMonthStart: Transaction[],
+  unpaid: Transaction[],
+  date: string,
+  today: string,
+): number {
+  const after = fromMonthStart
+    .filter((t) => t.paid && t.date > date)
+    .reduce((s, t) => s + accountEffect(t, accountId), 0)
+  const realized = current_cents - after
+  if (date <= today) return realized
+  return realized + unpaid.filter((t) => t.date <= date).reduce((s, t) => s + accountEffect(t, accountId), 0)
+}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Transaction } from '../../types/database'
-import { effectOnAccounts, monthBalances } from './balances'
+import { accountBalanceAt, effectOnAccounts, monthBalances } from './balances'
 
 function tx(p: Partial<Transaction>): Transaction {
   return {
@@ -87,5 +87,27 @@ describe('monthBalances', () => {
     expect(b.now_cents).toBeNull()
     expect(b.start_cents).toBe(620000)
     expect(b.projected_cents).toBe(620000)
+  })
+})
+
+describe('accountBalanceAt', () => {
+  const today = '2026-12-09'
+  it('desfaz os pagos depois da data em meses passados', () => {
+    const since = [
+      tx({ date: '2026-11-20', amount_cents: 500 }),
+      tx({ date: '2026-12-02', amount_cents: 1000 }),
+      tx({ date: '2026-12-03', kind: 'income', amount_cents: 3000, account_id: 'a2' }),
+      tx({ date: '2026-12-04', kind: 'transfer', account_id: 'a2', transfer_account_id: 'a1', amount_cents: 200 }),
+    ]
+    // a1 hoje = 10000; depois de 30/11: -1000 e +200
+    expect(accountBalanceAt('a1', 10000, since, [], '2026-11-30', today)).toBe(10800)
+  })
+  it('soma pendentes da própria conta no futuro', () => {
+    const unpaid = [
+      tx({ date: '2027-01-05', paid: false, amount_cents: 700 }),
+      tx({ date: '2027-02-05', paid: false, amount_cents: 900 }),
+      tx({ date: '2027-01-06', paid: false, amount_cents: 400, account_id: 'a2' }),
+    ]
+    expect(accountBalanceAt('a1', 10000, [], unpaid, '2027-01-31', today)).toBe(9300)
   })
 })
