@@ -1,8 +1,7 @@
 import { ArrowLeftRight, CreditCard, House, Landmark, Tags, type LucideIcon } from 'lucide-react'
 import { NavLink, Outlet } from 'react-router-dom'
-import { useAuth } from '../features/auth/AuthContext'
 import { usePrefetchCoreData } from '../lib/usePrefetchCoreData'
-import { Button } from './ui'
+import ProfileMenu from './ProfileMenu'
 
 const NAV_ITEMS: { to: string; label: string; Icon: LucideIcon; end: boolean }[] = [
   { to: '/', label: 'Início', Icon: House, end: true },
@@ -13,7 +12,6 @@ const NAV_ITEMS: { to: string; label: string; Icon: LucideIcon; end: boolean }[]
 ]
 
 export default function AppLayout() {
-  const { profile, signOut } = useAuth()
   usePrefetchCoreData()
 
   return (
@@ -42,12 +40,7 @@ export default function AppLayout() {
             ))}
           </nav>
 
-          <div className="flex items-center gap-3">
-            {profile && <span className="hidden text-sm text-slate-600 md:inline">{profile.display_name}</span>}
-            <Button variant="secondary" className="h-9" onClick={() => void signOut()}>
-              Sair
-            </Button>
-          </div>
+          <ProfileMenu />
         </div>
       </header>
 
