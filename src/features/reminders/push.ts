@@ -64,7 +64,16 @@ export function usePushReminders() {
         await refresh()
         throw new Error('Sem permissão, o celular não deixa o Julius mostrar avisos.')
       }
-      const { publicKey } = await callFunction<{ publicKey: string }>('public-key')
+      const answer = await callFunction<unknown>('public-key')
+      const publicKey = (answer as { publicKey?: unknown } | null)?.publicKey
+      if (typeof publicKey !== 'string' || publicKey.length < 80) {
+        // Ex.: a função publicada ainda é o exemplo do Supabase ("Hello ...")
+        const got = typeof answer === 'string' ? answer : JSON.stringify(answer)
+        throw new Error(
+          `A função "lembretes" respondeu sem a chave de notificação (veio: ${String(got).slice(0, 80)}). ` +
+            'Confira se o código publicado é o do arquivo index.ts do Julius.',
+        )
+      }
       const reg = await registration()
       const sub =
         (await reg.pushManager.getSubscription()) ??
