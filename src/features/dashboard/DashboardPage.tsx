@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
-import { Alert, Card, EmptyState, ListSkeleton } from '../../components/ui'
+import { Alert, Card, ListSkeleton } from '../../components/ui'
 import { dbErrorMessage } from '../../lib/dbErrors'
 import {
   addDays,
@@ -20,6 +20,7 @@ import { StatusBadge } from '../cards/StatusBadge'
 import { useCategories } from '../categories/api'
 import { useMonthTransactions, useTransactionsRange } from '../transactions/api'
 import CategoryBars from './CategoryBars'
+import GettingStarted from './GettingStarted'
 import IncomeExpenseChart from './IncomeExpenseChart'
 import { expensesByCategory, monthlyTotals, projectedBalance } from './metrics'
 
@@ -103,15 +104,7 @@ export default function DashboardPage() {
     return (
       <section className="flex flex-col gap-4">
         <h1 className="text-2xl font-bold">Olá{profile ? `, ${profile.display_name}` : ''}!</h1>
-        <EmptyState
-          title="Vamos começar?"
-          description="Cadastre sua primeira conta para ver seus saldos e lançamentos aqui."
-          action={
-            <Link to="/contas" className="font-semibold text-brand-700">
-              Cadastrar conta →
-            </Link>
-          }
-        />
+        <GettingStarted />
       </section>
     )
   }
@@ -119,6 +112,8 @@ export default function DashboardPage() {
   return (
     <section className="flex flex-col gap-4">
       <h1 className="text-2xl font-bold">Olá{profile ? `, ${profile.display_name}` : ''}!</h1>
+
+      <GettingStarted />
 
       {loading ? (
         <ListSkeleton rows={3} />
