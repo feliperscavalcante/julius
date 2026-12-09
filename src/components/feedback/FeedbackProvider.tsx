@@ -156,7 +156,7 @@ function ConfirmDialog({ options, onResult }: { options: ConfirmOptions; onResul
           <button
             ref={confirmRef}
             className={`h-11 flex-1 rounded-xl text-sm font-semibold text-white ${
-              danger ? 'bg-red-600 hover:bg-red-700' : 'bg-brand-700 hover:brightness-110'
+              danger ? 'bg-red-600 hover:brightness-110' : 'bg-brand-700 hover:brightness-110'
             }`}
             onClick={() => onResult(options.choices ? choice : true)}
           >
